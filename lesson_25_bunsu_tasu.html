@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算数25 — 分母が ちがう 分数の たし算・ひき算</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: #2d2d2d;
+    background: #f5f5f5;
+    font-size: 15px;
+    line-height: 1.8;
+    padding: 16px;
+  }
+  .page { max-width: 640px; margin: 0 auto; }
+
+  .header { text-align: center; padding: 20px 0 12px; }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #3498db, #2ecc71);
+    color: #fff; padding: 4px 16px; border-radius: 16px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  }
+  .header h1 { font-size: 22px; font-weight: 900; margin-top: 8px; color: #2c3e50; }
+  .header .sub { font-size: 13px; color: #888; }
+
+  .card {
+    background: #fff; border-radius: 16px; padding: 20px 22px;
+    margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 17px; font-weight: 900; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p { margin-bottom: 10px; }
+
+  .equation {
+    text-align: center; font-size: 22px; font-weight: 900;
+    margin: 14px 0; color: #2c3e50;
+    background: #f8f9fa; border-radius: 10px; padding: 12px;
+  }
+
+  .tip {
+    background: #f0f7ff; border-left: 4px solid #3498db;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .tip b { color: #2980b9; }
+  .callout-green {
+    background: #eafff0; border-left: 4px solid #27ae60;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-green b { color: #27ae60; }
+  .callout-orange {
+    background: #fff8f0; border-left: 4px solid #e67e22;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-orange b { color: #e67e22; }
+
+  .vocab { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .vocab-chip {
+    background: #eaf6ff; border: 1px solid #bee0fa; border-radius: 8px;
+    padding: 4px 10px; font-size: 12px;
+  }
+  .vocab-chip .pt { font-weight: 700; color: #2980b9; }
+
+  .practice-q {
+    background: #fafafa; border: 2px solid #e0e0e0; border-radius: 12px;
+    padding: 16px; margin: 18px 0 12px; position: relative;
+  }
+  .practice-q .q-num {
+    position: absolute; top: -10px; left: 12px;
+    background: #3498db; color: #fff;
+    width: 26px; height: 26px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900;
+  }
+  .practice-q .q-text { font-size: 15px; margin-bottom: 10px; padding-top: 4px; }
+  .answer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .answer-row input {
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 700;
+    border: 2px solid #ddd; border-radius: 8px; padding: 8px 12px;
+    text-align: center; outline: none; background: #fff; width: 130px;
+  }
+  .answer-row input:focus { border-color: #3498db; }
+  .answer-row input.correct { border-color: #27ae60; background: #eafff0; }
+  .answer-row input.wrong { border-color: #e74c3c; background: #fff5f5; }
+  .answer-row .unit { font-size: 16px; font-weight: 700; color: #888; }
+  .check-btn {
+    font-family: 'Nunito', sans-serif;
+    background: #3498db; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .check-btn:hover { background: #2980b9; }
+  .feedback { margin-top: 8px; font-size: 14px; font-weight: 700; min-height: 22px; }
+  .feedback.correct { color: #27ae60; }
+  .feedback.wrong { color: #e74c3c; }
+  .feedback.soft { color: #d68910; }
+  .result-box {
+    text-align: center; padding: 20px; background: #f0f7ff;
+    border-radius: 12px; margin-top: 16px; display: none;
+  }
+  .result-box .score { font-size: 32px; font-weight: 900; color: #2c3e50; }
+  .result-box .msg { font-size: 14px; color: #666; margin-top: 6px; }
+
+  .row-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .act-btn {
+    flex: 1; font-family: 'Nunito', sans-serif;
+    background: #3498db; color: #fff; border: none; border-radius: 10px;
+    padding: 12px 10px; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .act-btn:hover { background: #2980b9; }
+  .act-btn.ghost { background: #fff; color: #777; border: 2px solid #ddd; }
+  .act-btn.ghost:hover { border-color: #bbb; color: #444; }
+  .act-btn:disabled { background: #ccc; cursor: default; }
+
+  .choice-btn {
+    flex: 1; font-family: 'Nunito', sans-serif;
+    background: #fff; color: #2c3e50; border: 3px solid #ddd; border-radius: 12px;
+    padding: 14px 10px; font-size: 26px; font-weight: 900; cursor: pointer;
+  }
+  .choice-btn:hover { border-color: #3498db; }
+  .choice-btn.correct { border-color: #27ae60; background: #eafff0; color: #1e8449; }
+  .choice-btn.wrong { border-color: #e74c3c; background: #fff5f5; color: #c0392b; }
+  .choice-btn:disabled { cursor: default; }
+</style>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<style>
+  .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-btn.small { font-size: 16px; padding: 12px 6px; }
+  .choice-row.col { flex-direction: column; }
+  .choice-row.col .choice-btn.small { text-align: left; padding: 12px 14px; }
+  .fig-host { background: #fafcff; border: 2px solid #e3ecf5; border-radius: 12px; margin: 8px 0; padding: 6px; }
+  .fig-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  .state-label { text-align: center; font-size: 16px; font-weight: 900; padding: 4px 0 8px; color: #2c3e50; line-height: 2.2; }
+  .row-btns { flex-wrap: wrap; }
+  .row-btns .act-btn { flex: 1 1 56px; padding: 10px 6px; }
+  .row-btns .act-btn.on { background: #e67e22; }
+  .try-title { font-weight: 900; color: #8e44ad; margin: 14px 0 4px; }
+  .steps { counter-reset: st; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .steps > div { counter-increment: st; position: relative; background: #f8f9fa; border-radius: 10px; padding: 10px 12px 10px 44px; font-size: 15px; line-height: 2.1; }
+  .steps > div::before { content: counter(st); position: absolute; left: 10px; top: 12px; width: 24px; height: 24px; border-radius: 12px; background: #8e44ad; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .steps > div.st-q { counter-increment: none; padding-left: 12px; background: #fff8e8; font-weight: 900; }
+  .steps > div.st-q::before { display: none; }
+  .make-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  .make-grid > div { background: #fff8e8; border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 2; }
+  .make-grid b { color: #e67e22; }
+  @media (max-width: 520px) { .make-grid { grid-template-columns: 1fr; } }
+
+  /* 分数の 見た目 */
+  .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-weight: 900; }
+  .fr-n { border-bottom: 2px solid currentColor; padding: 0 3px; }
+  .fr-d { padding: 0 3px; }
+  .frm { font-weight: 900; margin-left: 2px; }
+  .arrow { color: #e67e22; font-size: 14px; margin: 0 2px; white-space: nowrap; }
+  .q-text { line-height: 2.2; }
+
+  /* 分数の 答えを 入れる */
+  .frac-ans { display: inline-flex; align-items: center; gap: 6px; }
+  .fa-col { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .fa-bar { width: 66px; height: 3px; background: #2c3e50; border-radius: 2px; }
+  .answer-row .frac-ans input { width: 66px; font-size: 20px; padding: 4px 6px; }
+  .answer-row .frac-ans input.fa-whole { width: 58px; height: 52px; }
+  .answer-row .frac-ans input.fa-whole::placeholder { font-size: 13px; color: #bbb; }
+  .answer-row .frac-ans input.given { background: #f2f4f5; color: #2c3e50; border-color: #e0e0e0; -webkit-text-fill-color: #2c3e50; opacity: 1; }
+
+  .kuku { display: inline-block; background: #fff8e8; border-radius: 6px; padding: 0 6px; font-weight: 900; }
+  .kuku b { color: #e67e22; }
+</style>
+
+<div class="page">
+
+  <div class="header">
+    <div class="badge">算数 25</div>
+    <h1>🍫 分母が ちがう 分数の たし算・ひき算</h1>
+    <div class="sub">Adição e subtração de frações — ピースの 大きさを そろえれば、たせる</div>
+  </div>
+
+  <!-- ===== 1. 同じ 大きさの 分数 ===== -->
+  <div class="card">
+    <div class="card-title">🍫 同じ 大きさの 分数</div>
+    <p>分数の 下（<b>分母</b>）は「<b>何こに 切ったか</b>」、上（<b>分子</b>）は「<b>そのうち 何こ ぶんか</b>」。</p>
+    <p>同じ チョコを、<b>もっと こまかく 切って</b> みよう。色の ついた 長さは かわらないのに、分数の 数字は かわる。</p>
+    <div class="row-btns" id="eq-base"></div>
+    <div class="fig-host"><svg class="fig-svg" id="eqfig" viewBox="0 0 620 120"></svg></div>
+    <div class="state-label" id="eq-label"></div>
+    <div class="row-btns">
+      <button class="act-btn ghost" id="eq-less">◀ 切る 数を へらす</button>
+      <button class="act-btn" id="eq-more">もっと こまかく 切る ▶</button>
+    </div>
+    <div class="equation">上と 下に <b>同じ 数</b>を かける → 同じ 大きさ</div>
+    <div class="callout-green">
+      <b>なぜ？</b>　ピースを 2つに 切ると、ピースの 数（分母）は 2倍。<br>
+      色の ついた ピースも 1つずつ 2つに われるから、分子も 2倍。<br>
+      だから <b>上も 下も ×2</b>。長さは そのまま。
+    </div>
+    <div class="callout-orange">
+      <b>⚠️ たし算は ダメ</b>：<span data-f="1/2"></span> の 上と 下に ＋1 して <span data-f="2/3"></span> に すると、大きさが かわって しまう。<b>かけ算（または わり算）だけ</b>。
+    </div>
+    <div class="try-title">✋ やってみよう</div>
+    <div id="a-list"></div>
+  </div>
+
+  <!-- ===== 2. 約分 ===== -->
+  <div class="card">
+    <div class="card-title">✂️ 約分 — 数を 小さく して すっきり</div>
+    <p>さっきの ぎゃく。<b>上と 下を 同じ 数で わる</b> と、大きさは そのまま、数が 小さく なる。これを <b>約分</b>（やくぶん）と いう。</p>
+    <div class="equation"><span data-f="8/12"></span> <span class="arrow">÷2</span> <span data-f="4/6"></span> <span class="arrow">÷2</span> <span data-f="2/3"></span></div>
+    <p>下の ボタンで わって みよう。わりきれない 数で わろうと すると おこられるよ。</p>
+    <div class="row-btns" id="yk-start"></div>
+    <div class="fig-host"><svg class="fig-svg" id="ykfig" viewBox="0 0 620 120"></svg></div>
+    <div class="state-label" id="yk-label"></div>
+    <div class="row-btns" id="yk-div"></div>
+    <div class="steps">
+      <div>上と 下を <b>両方 わりきれる 数</b>を さがす（2, 3, 5 から ためすと 見つけやすい）</div>
+      <div>上も 下も <b>同じ 数で わる</b></div>
+      <div>もう 両方を われる 数が ない まで くりかえす（<b>1回で 大きい 数で わっても、少しずつ でも いい</b>）</div>
+    </div>
+    <div class="tip"><b>💡 九九の なかま</b>：<span data-f="6/9"></span> → 6 も 9 も <b>3の だん</b>に いる → ÷3 で <span data-f="2/3"></span>。</div>
+    <div class="try-title">✏️ もんだい（いちばん かんたんな 形に しよう）</div>
+    <div id="b-list"></div>
+  </div>
+
+  <!-- ===== 3. 分母が 同じ ===== -->
+  <div class="card">
+    <div class="card-title">➕ 分母が 同じなら、分子だけ たす</div>
+    <p>5こに 切った チョコの 1こと 2こ。あわせると 3こ。<b>ピースの 大きさは 5こ切りの まま</b>。</p>
+    <div class="fig-host"><svg class="fig-svg" id="samefig" viewBox="0 0 620 160"></svg></div>
+    <div class="equation"><span data-f="1/5"></span> ＋ <span data-f="2/5"></span> ＝ <span data-f="3/5"></span></div>
+    <div class="callout-orange">
+      <b>⚠️ 分母は たさない</b>：分母まで たすと <span data-f="3/10"></span>。でも <span data-f="3/10"></span> は <span data-f="2/5"></span>（＝<span data-f="4/10"></span>）より 小さい。<br>
+      たしたのに 小さく なるのは へん！ <b>分母は「ピースの 大きさ」の 名前</b>。ピースを たしても、大きさの 名前は かわらない。
+    </div>
+    <div class="tip"><b>💡 ひき算も 同じ</b>：<span data-f="4/5"></span> − <span data-f="1/5"></span> ＝ <span data-f="3/5"></span>。分子だけ ひく。</div>
+    <div class="try-title">✋ やってみよう</div>
+    <div id="c-list"></div>
+  </div>
+
+  <!-- ===== 4. 通分 ===== -->
+  <div class="card">
+    <div class="card-title">🔑 分母が ちがう → 切りなおして そろえる（通分）</div>
+    <p><span data-f="1/2"></span> ＋ <span data-f="1/3"></span> は、<b>ピースの 大きさが ちがう</b>。このままだと「あわせて 何分の 何」か 言えない。</p>
+    <p>そこで、<b>両方を 同じ 大きさの ピースに 切りなおす</b>。これを <b>通分</b>（つうぶん）と いう。</p>
+    <div class="row-btns" id="tb-pairs"></div>
+    <div class="fig-host"><svg class="fig-svg" id="tbfig" viewBox="0 0 620 170"></svg></div>
+    <div class="state-label" id="tb-label"></div>
+    <div class="row-btns"><button class="act-btn" id="tb-align">✂️ 同じ 大きさに 切りなおす</button></div>
+
+    <p style="margin-top:14px"><b>そろえる 分母の 見つけ方は 2パターン</b></p>
+    <div class="make-grid">
+      <div><b>パターン1</b>：大きい ほうの 分母が、小さい ほうで わりきれる<br><span data-f="1/2"></span> と <span data-f="1/4"></span> → 4 は 2で われる → <b>4</b> に そろえる<br><span data-f="1/2"></span> ＝ <span data-f="2/4"></span></div>
+      <div><b>パターン2</b>：わりきれない<br>→ <b>大きい ほうの 九九</b>を 書いていき、小さい ほうで われる 数を さがす<br><span data-f="1/4"></span> と <span data-f="1/6"></span> → <span class="kuku">6, <b>12</b></span> → <b>12</b></div>
+    </div>
+    <div class="tip"><b>💡 かけても そろう</b>：4 × 6 ＝ 24 でも そろう。でも 数が 大きいと、さいごに 約分が いる ことが 多い。<b>小さい ほうが らく</b>。</div>
+    <div class="try-title">✏️ もんだい（いちばん 小さい そろえ方）</div>
+    <div id="d-list"></div>
+  </div>
+
+  <!-- ===== 5. たし算 ===== -->
+  <div class="card">
+    <div class="card-title">➕ 分母が ちがう たし算</div>
+    <div class="steps">
+      <div><b>そろえる</b>（通分）。上と 下に 同じ 数を かける</div>
+      <div><b>分子だけ たす</b>（分母は そのまま）</div>
+      <div><b>約分</b> できたら する。1 を こえたら 帯分数に しても いい</div>
+    </div>
+    <p>れいを えらんで、「つぎ ▶」で 1つずつ 見て いこう。</p>
+    <div class="row-btns" id="st5-ex"></div>
+    <div class="steps" id="st5"></div>
+    <div class="row-btns">
+      <button class="act-btn ghost" id="st5-reset">さいしょから</button>
+      <button class="act-btn" id="st5-next">つぎ ▶</button>
+    </div>
+    <div class="callout-green">
+      <b>1 を こえたら</b>：<span data-f="5/4"></span> は <span data-f="4/4"></span>（＝ちょうど 1）と <span data-f="1/4"></span>。だから <span data-f="1 1/4"></span>（1 と 4分の1）。<br>
+      <span data-f="5/4"></span> の ような 形を <b>仮分数</b>、<span data-f="1 1/4"></span> の ような 形を <b>帯分数</b> と いう。<b>どちらで 答えても 正解</b>。
+    </div>
+    <div class="tip"><b>💡 たしかめ</b>：たし算の 答えは、たす 前の どちらよりも <b>大きい</b> はず。小さく なったら どこかで まちがえて いる。</div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="e-list"></div>
+  </div>
+
+  <!-- ===== 6. ひき算 ===== -->
+  <div class="card">
+    <div class="card-title">➖ 分母が ちがう ひき算</div>
+    <p>やり方は たし算と 同じ。<b>そろえて から、分子だけ ひく</b>。</p>
+    <div class="fig-host"><svg class="fig-svg" id="subfig" viewBox="0 0 620 160"></svg></div>
+    <div class="state-label"><span data-f="1/2"></span> − <span data-f="1/3"></span> ＝ <span data-f="3/6"></span> − <span data-f="2/6"></span> ＝ <span data-f="1/6"></span>　（6こ切りに すると、ちがいは 1こ）</div>
+    <div class="row-btns" id="st6-ex"></div>
+    <div class="steps" id="st6"></div>
+    <div class="row-btns">
+      <button class="act-btn ghost" id="st6-reset">さいしょから</button>
+      <button class="act-btn" id="st6-next">つぎ ▶</button>
+    </div>
+    <div class="callout-orange">
+      <b>⚠️ ひき算でも 分母どうしは ひかない</b>：<span data-f="3/4"></span> − <span data-f="1/2"></span> を 上どうし・下どうし で ひくと <span data-f="2/2"></span>（＝1）。<br>
+      ひいたのに 大きく なった！ へん。
+    </div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="f-list"></div>
+  </div>
+
+  <!-- ===== 7. 文章題 ===== -->
+  <div class="card">
+    <div class="card-title">🍰 くらしの 中の 分数</div>
+    <p>文を 読んだら、まず「<b>たす？ ひく？</b>」を きめる。それから そろえる → 計算 → 約分。</p>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="g-list"></div>
+  </div>
+
+  <!-- ===== ことば ===== -->
+  <div class="card">
+    <div class="card-title">📚 ことば（ポルトガル語 ↔ 日本語）</div>
+    <div class="vocab">
+      <span class="vocab-chip"><span class="pt">fração</span> 分数</span>
+      <span class="vocab-chip"><span class="pt">numerador</span> 分子（上）</span>
+      <span class="vocab-chip"><span class="pt">denominador</span> 分母（下）</span>
+      <span class="vocab-chip"><span class="pt">frações equivalentes</span> 同じ 大きさの 分数</span>
+      <span class="vocab-chip"><span class="pt">simplificar</span> 約分する</span>
+      <span class="vocab-chip"><span class="pt">fração irredutível</span> もう 約分 できない 分数</span>
+      <span class="vocab-chip"><span class="pt">reduzir ao mesmo denominador</span> 通分する</span>
+      <span class="vocab-chip"><span class="pt">fração imprópria</span> 仮分数</span>
+      <span class="vocab-chip"><span class="pt">numeral misto</span> 帯分数</span>
+      <span class="vocab-chip"><span class="pt">adição / subtração</span> たし算 ／ ひき算</span>
+    </div>
+    <div class="result-box" id="result-box">
+      <div class="score" id="result-score"></div>
+      <div class="msg" id="result-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzMtLhBPLYJyCAL_SS4TDoRKw4YKGLvl78YkR6KgAPsoj1-L9GdzMBbiqnKePxO8XNZ/exec';
+const LESSON_ID = 'lesson_25_bunsu_tasu';
+const tracking = {};
+let TOTAL_Q = 0;   // 問題を つくるたびに 数える
+let submitted = false;
+let qNo = 0;
+
+/* ---- 分数の 見た目 ---- */
+function F(n, d) { return '<span class="fr"><span class="fr-n">' + n + '</span><span class="fr-d">' + d + '</span></span>'; }
+function M(w, n, d) { return '<span class="frm">' + w + '</span>' + F(n, d); }
+document.querySelectorAll('[data-f]').forEach(el => {
+  const m = /^(?:(\d+) )?(.+)\/(.+)$/.exec(el.dataset.f);
+  el.outerHTML = m[1] ? M(m[1], m[2], m[3]) : F(m[2], m[3]);
+});
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
+function lcm(a, b) { return a / gcd(a, b) * b; }
+
+function record(id, ok, detail) {
+  if (!tracking[id]) tracking[id] = { attempts: 0, correct: false, result: '', answer: '', wrong_answers: [] };
+  const t = tracking[id];
+  if (t.correct) return t;
+  t.attempts++;
+  t.answer = String(detail.answer);
+  if (ok) {
+    t.correct = true;
+    t.result = t.attempts === 1 ? 'first' : 'retry';
+  } else {
+    t.result = 'wrong';
+    t.wrong_answers.push(String(detail.answer));
+  }
+  Object.assign(t, { target: detail.target });
+  maybeFinish();
+  return t;
+}
+
+function maybeFinish() {
+  const n = Object.values(tracking).filter(t => t.correct).length;
+  if (n >= TOTAL_Q) { showResult(); sendToSheet(); }
+}
+
+/* ---- 選ぶ問題（共通） ---- */
+const CHOICE_QS = {};
+function renderChoice(hostId, q) {
+  CHOICE_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="choice-row" id="' + q.id + '-btns">' +
+    q.options.map((o, i) => '<button class="choice-btn small" onclick="choiceCheck(\'' + q.id + '\',' + i + ',this)">' + o + '</button>').join('') +
+    '</div><div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function choiceCheck(id, i, btn) {
+  const q = CHOICE_QS[id];
+  if (tracking[id] && tracking[id].correct) return;
+  const ok = i === q.answer;
+  record(id, ok, { answer: q.plain ? q.plain[i] : q.options[i], target: q.plain ? q.plain[q.answer] : q.options[q.answer] });
+  const fb = document.getElementById(id + '-fb');
+  if (ok) {
+    btn.className = 'choice-btn small correct';
+    document.querySelectorAll('#' + id + '-btns button').forEach(x => x.disabled = true);
+    fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok;
+  } else {
+    btn.className = 'choice-btn small wrong';
+    fb.className = 'feedback wrong'; fb.textContent = '❌ ' + q.hint;
+    setTimeout(() => { btn.className = 'choice-btn small'; }, 1200);
+  }
+}
+
+/* ---- じゅんばんに ならべる（共通・このページでは 使って いない） ---- */
+const ORDER_QS = {}, orderState = {};
+function renderOrder(hostId, q) {
+  ORDER_QS[q.id] = q; orderState[q.id] = []; TOTAL_Q++;
+  const shown = q.shuffle.map(k => [k, q.items[k]]);
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="order-col" id="' + q.id + '-row">' +
+    shown.map(([k, s]) => '<button class="order-btn" id="' + q.id + '-b' + k + '" onclick="orderPick(\'' + q.id + '\',' + k + ')">' + s + '</button>').join('') +
+    '</div><div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function orderPick(id, k) {
+  const q = ORDER_QS[id], seq = orderState[id];
+  if ((tracking[id] && tracking[id].correct) || seq.includes(k) || seq.length === q.items.length) return;
+  seq.push(k);
+  const b = document.getElementById(id + '-b' + k);
+  b.classList.add('picked'); b.insertAdjacentHTML('afterbegin', '<span class="badge-n">' + seq.length + '</span>');
+  if (seq.length < q.items.length) return;
+  const ok = seq.every((v, i) => v === i);
+  record(id, ok, { answer: seq.join(','), target: q.items.map((_, i) => i).join(',') });
+  const row = document.getElementById(id + '-row'), fb = document.getElementById(id + '-fb');
+  if (ok) { row.classList.add('correct'); fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok; }
+  else {
+    row.classList.add('wrong'); fb.className = 'feedback wrong'; fb.textContent = '❌ ' + q.hint;
+    setTimeout(() => {
+      orderState[id] = []; row.classList.remove('wrong');
+      q.items.forEach((s, j) => { const x = document.getElementById(id + '-b' + j); x.className = 'order-btn'; x.innerHTML = s; });
+      fb.textContent = '';
+    }, 2000);
+  }
+}
+
+function sendToSheet() {
+  if (submitted) return;
+  submitted = true;
+  const answers = {};
+  for (const [id, t] of Object.entries(tracking)) {
+    answers[id] = {
+      answer: t.answer, target: t.target, attempts: t.attempts,
+      result: t.result, wrong_answers: t.wrong_answers
+    };
+  }
+  fetch(GAS_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      lesson: LESSON_ID,
+      timestamp: new Date().toISOString(),
+      answers: answers
+    })
+  }).catch(() => {});
+}
+
+/* ---- 数を 入れる問題（共通） ---- */
+const INPUT_QS = {};
+function parseDec(raw) {
+  let s = raw.trim()
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[,，．、]/g, '.')
+    .replace(/[^0-9.]/g, '');
+  return /^\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
+}
+function renderInput(hostId, q) {
+  INPUT_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="answer-row"><input id="' + q.id + '" inputmode="decimal" autocomplete="off">' +
+    (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') +
+    '<button class="check-btn" onclick="inputCheck(\'' + q.id + '\')">こたえる</button></div>' +
+    '<div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function inputCheck(id) {
+  const q = INPUT_QS[id], input = document.getElementById(id), fb = document.getElementById(id + '-fb');
+  if (!input.value.trim()) return;
+  const got = parseDec(input.value);
+  if (got === null) { fb.className = 'feedback wrong'; fb.textContent = '数で 書いてね。'; return; }
+  const ok = Math.abs(got - q.answer) < 1e-9;
+  record(id, ok, { answer: got, target: q.answer });
+  if (ok) { input.className = 'correct'; input.disabled = true; fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok; }
+  else {
+    input.className = 'wrong'; fb.className = 'feedback wrong';
+    fb.textContent = '❌ ' + got + ' じゃない。' + ((q.traps && q.traps[String(got)]) || q.hint);
+    setTimeout(() => { input.value = ''; input.className = ''; }, 1600);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
+});
+
+/* ---- 分数を 入れる問題 ----
+   q.ans: { n, d }（答えの 値。仮分数で）
+   q.mode: 'simplest'（約分しきった 形だけ 正解）／'equiv'（値が 同じなら OK）／'exact'（分子・分母 そのまま。穴うめ用）
+   q.whole: true なら 整数の らんを 出す（帯分数で 書ける）
+   q.mixed: true なら 帯分数だけ 正解
+   q.given: { n?, d? } 最初から 入って いる 数（穴うめ）
+   q.traps: { '分子/分母' or '整数 分子/分母': メッセージ } */
+const FRAC_QS = {};
+function toInt(raw) {
+  const s = String(raw).trim()
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[^0-9]/g, '');
+  return s === '' ? null : parseInt(s, 10);
+}
+function renderFrac(hostId, q) {
+  FRAC_QS[q.id] = q; TOTAL_Q++;
+  const g = q.given || {};
+  const inp = (part, val, extra) => '<input id="' + q.id + '-' + part + '" data-q="' + q.id + '" inputmode="numeric" autocomplete="off"' +
+    (extra || '') + (val != null ? ' class="given" value="' + val + '" disabled' : '') + '>';
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="answer-row"><div class="frac-ans">' +
+    (q.whole ? inp('w', null, ' class="fa-whole" placeholder="整数"') : '') +
+    '<div class="fa-col">' + inp('n', g.n) + '<div class="fa-bar"></div>' + inp('d', g.d) + '</div></div>' +
+    (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') +
+    '<button class="check-btn" onclick="fracCheck(\'' + q.id + '\')">こたえる</button></div>' +
+    '<div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function fracCheck(id) {
+  const q = FRAC_QS[id];
+  if (tracking[id] && tracking[id].correct) return;
+  const el = p => document.getElementById(id + '-' + p);
+  const fb = document.getElementById(id + '-fb');
+  const w = q.whole ? (toInt(el('w').value) || 0) : 0;
+  const n = toInt(el('n').value), d = toInt(el('d').value);
+  if (n === null || d === null) { fb.className = 'feedback wrong'; fb.textContent = '分子（上）と 分母（下）の 両方を 書いてね。'; return; }
+  if (d === 0) { fb.className = 'feedback wrong'; fb.textContent = '分母に 0 は 入らない（0こに 切る ことは できない）。'; return; }
+  const ans = (w ? w + ' ' : '') + n + '/' + d;
+  const T = q.ans, target = T.n + '/' + T.d;
+  const same = (w * d + n) * T.d === T.n * d;
+  let ok;
+  if (q.mode === 'exact') ok = w === 0 && n === T.n && d === T.d;
+  else if (same) {
+    if (q.mode === 'simplest') {
+      const g = gcd(n, d);
+      if (n > 0 && g > 1) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ でも まだ 約分 できる（' + n + ' と ' + d + ' は 両方 ' + g + ' で われる → ÷' + g + '）。'; return; }
+      if (w > 0 && n >= d) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ でも 分数の ところが 1 より 大きい。' + d + '/' + d + ' で 1 だから、整数に くり上げよう。'; return; }
+    }
+    if (q.mixed && w === 0 && n > d) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ 帯分数（整数と 分数）に すると？'; return; }
+    ok = true;
+  } else ok = false;
+  record(id, ok, { answer: ans, target: target });
+  const ins = ['w', 'n', 'd'].map(el).filter(x => x && !x.classList.contains('given'));
+  if (ok) {
+    ins.forEach(x => { x.classList.remove('wrong'); x.classList.add('correct'); x.disabled = true; });
+    fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok;
+  } else {
+    ins.forEach(x => x.classList.add('wrong'));
+    fb.className = 'feedback wrong';
+    fb.textContent = '❌ ' + ans + ' じゃない。' + ((q.traps && q.traps[ans]) || q.hint);
+    setTimeout(() => { ins.forEach(x => { if (!x.disabled) { x.value = ''; x.classList.remove('wrong'); } }); }, 1600);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.q || !FRAC_QS[e.target.dataset.q]) return;
+  const id = e.target.dataset.q, part = e.target.id.slice(id.length + 1);
+  const next = part === 'w' ? 'n' : part === 'n' ? 'd' : null;
+  const nx = next && document.getElementById(id + '-' + next);
+  if (nx && !nx.disabled && !nx.value.trim()) { nx.focus(); return; }
+  fracCheck(id);
+});
+
+const col = (host) => document.querySelectorAll('#' + host + ' .choice-row').forEach(r => r.classList.add('col'));
+
+/* ---- テープの 図 ----
+   rows: [{ label: '1/2' など, grid: 線を 引く 分母（0なら なし）, parts: [{ n, d, color }], q: 空いた ところの 文字 }]
+   mark: 赤い 点線を 引く 位置（0〜1） */
+const OR = '#f5b041', BL = '#7fb3d5', GR = '#82e0aa', FADE = '#dfe8f0';
+function svgFrac(x, y, label) {
+  const m = /^(?:(\d+) )?(\d+|□)\/(\d+|□)$/.exec(label);
+  if (!m) return '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#2c3e50">' + label + '</text>';
+  let s = '', cx = x;
+  if (m[1]) { s += '<text x="' + (x - 14) + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#2c3e50">' + m[1] + '</text>'; cx = x + 6; }
+  s += '<text x="' + cx + '" y="' + (y - 4) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#2c3e50">' + m[2] + '</text>';
+  s += '<line x1="' + (cx - 12) + '" y1="' + (y + 1) + '" x2="' + (cx + 12) + '" y2="' + (y + 1) + '" stroke="#2c3e50" stroke-width="2"/>';
+  s += '<text x="' + cx + '" y="' + (y + 17) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#2c3e50">' + m[3] + '</text>';
+  return s;
+}
+function drawRows(svgId, rows, mark) {
+  const X0 = 82, W = 520, H = 38, GAP = 16;
+  let y = 10, s = '';
+  rows.forEach(r => {
+    s += svgFrac(X0 - 40, y + H / 2, r.label || '');
+    s += '<rect x="' + X0 + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="#eef3f8"/>';
+    let pos = 0;
+    (r.parts || []).forEach(p => {
+      for (let i = 0; i < p.n; i++) {
+        const x = X0 + (pos + i / p.d) * W, w = W / p.d;
+        s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + H + '" fill="' + p.color + '" stroke="#5d6d7e" stroke-width="1.2"/>';
+      }
+      pos += p.n / p.d;
+    });
+    if (r.grid) for (let i = 1; i < r.grid; i++) {
+      const x = (X0 + i * W / r.grid).toFixed(1);
+      s += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + H) + '" stroke="#5d6d7e" stroke-width="1.2"/>';
+    }
+    if (r.q && pos < 0.999) s += '<text x="' + (X0 + (pos + (1 - pos) / 2) * W).toFixed(1) + '" y="' + (y + H / 2 + 7) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#95a5a6">' + r.q + '</text>';
+    s += '<rect x="' + X0 + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="none" stroke="#2c3e50" stroke-width="2"/>';
+    y += H + GAP;
+  });
+  if (mark != null) {
+    const x = (X0 + mark * W).toFixed(1);
+    s += '<line x1="' + x + '" y1="4" x2="' + x + '" y2="' + (y - GAP + 6) + '" stroke="#e74c3c" stroke-width="2.5" stroke-dasharray="6 4"/>';
+  }
+  const svg = document.getElementById(svgId);
+  svg.setAttribute('viewBox', '0 0 620 ' + (y - GAP + 12));
+  svg.innerHTML = s;
+}
+function makeBtns(hostId, items, onPick) {
+  const host = document.getElementById(hostId);
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.className = 'act-btn'; b.innerHTML = it.html;
+    b.onclick = () => { host.querySelectorAll('.act-btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(it); };
+    host.appendChild(b);
+    if (i === 0) { b.classList.add('on'); onPick(it); }
+  });
+}
+/* 1つずつ 見せる れい */
+function makeStepper(exHost, stepsId, nextId, resetId, examples) {
+  let ex = examples[0], shown = 0;
+  const box = document.getElementById(stepsId), next = document.getElementById(nextId);
+  function render() {
+    box.innerHTML = '<div class="st-q">' + ex.q + '</div>' +
+      ex.steps.slice(0, shown).map(s => '<div>' + s + '</div>').join('');
+    next.disabled = shown >= ex.steps.length;
+    next.textContent = shown >= ex.steps.length ? 'おわり ✨' : 'つぎ ▶';
+  }
+  makeBtns(exHost, examples, it => { ex = it; shown = 0; render(); });
+  next.onclick = () => { if (shown < ex.steps.length) { shown++; render(); } };
+  document.getElementById(resetId).onclick = () => { shown = 0; render(); };
+}
+
+/* ============ 1. 同じ 大きさの 分数 ============ */
+const EQ = { a: 1, b: 2, k: 1 };
+function eqRender() {
+  const { a, b, k } = EQ, kmax = Math.min(6, Math.floor(24 / b));
+  drawRows('eqfig', [
+    { label: a + '/' + b, grid: b, parts: [{ n: a, d: b, color: OR }] },
+    { label: (a * k) + '/' + (b * k), grid: b * k, parts: [{ n: a * k, d: b * k, color: BL }] }
+  ], a / b);
+  document.getElementById('eq-label').innerHTML = F(a, b) + ' ＝ ' + F(a * k, b * k) +
+    (k === 1 ? '　（まだ 同じ 切り方）' : '　<span class="arrow">上も 下も ×' + k + '</span>') +
+    '<br><span style="font-size:14px">' + (b * k) + 'こに 切ると、色の ついた ところは ' + (a * k) + 'こ ぶん。長さは 同じ！</span>';
+  document.getElementById('eq-less').disabled = k <= 1;
+  document.getElementById('eq-more').disabled = k >= kmax;
+}
+makeBtns('eq-base', [[1, 2], [1, 3], [2, 3], [3, 4]].map(([a, b]) => ({ html: F(a, b), a, b })),
+  it => { EQ.a = it.a; EQ.b = it.b; EQ.k = 1; eqRender(); });
+document.getElementById('eq-more').onclick = () => { EQ.k++; eqRender(); };
+document.getElementById('eq-less').onclick = () => { EQ.k--; eqRender(); };
+
+renderFrac('a-list', { id: 'eq_1_3', mode: 'exact', given: { d: 6 }, ans: { n: 2, d: 6 },
+  text: F(1, 3) + ' ＝ ' + F('□', 6) + '　□ に 入る 数は？',
+  ok: '分母が 3 → 6 で ×2。だから 分子も 1 × 2 ＝ 2。6こに 切ると、1/3 は 2こ ぶん。',
+  hint: '分母は 3 から 6 で 何倍？ 分子にも 同じ 数を かけよう。',
+  traps: { '1/6': '分子を かえて いない。分母を ×2 したら、分子も ×2。', '3/6': '3/6 は 半分（1/2）。1/3 は 半分より 小さい。分子も ×2 だけ。', '4/6': '3 → 6 は ＋3 じゃなくて ×2。分子の 1 にも ×2。' } });
+renderFrac('a-list', { id: 'eq_3_4', mode: 'exact', given: { n: 9 }, ans: { n: 9, d: 12 },
+  text: F(3, 4) + ' ＝ ' + F(9, '□') + '　□ に 入る 数は？',
+  ok: '分子が 3 → 9 で ×3。だから 分母も 4 × 3 ＝ 12。',
+  hint: '分子は 3 から 9 で 何倍？ 分母にも 同じ 数を かけよう。',
+  traps: { '9/10': '3 → 9 を「＋6」に した？ たし算は ダメ。×3 だから 分母も 4 × 3。', '9/36': '分母に 9 を かけた。かけるのは 分子と 同じ ×3。' } });
+
+/* ============ 2. 約分 ============ */
+const YK = { n0: 8, d0: 12, n: 8, d: 12, log: [], msg: '' };
+function ykRender() {
+  const { n0, d0, n, d } = YK;
+  drawRows('ykfig', [
+    { label: n0 + '/' + d0, grid: d0, parts: [{ n: n0, d: d0, color: OR }] },
+    { label: n + '/' + d, grid: d, parts: [{ n: n, d: d, color: BL }] }
+  ], n0 / d0);
+  let chain = F(n0, d0), cn = n0, cd = d0;
+  YK.log.forEach(k => { cn /= k; cd /= k; chain += ' <span class="arrow">÷' + k + '</span> ' + F(cn, cd); });
+  const done = gcd(n, d) === 1;
+  document.getElementById('yk-label').innerHTML = chain +
+    (done ? '<br><span style="color:#27ae60">✨ これ以上 約分 できない！ 長さは さいしょと 同じ</span>' : '<br><span style="font-size:14px">まだ 両方を われる 数が ある？</span>') +
+    (YK.msg ? '<br><span style="color:#e74c3c;font-size:14px">' + YK.msg + '</span>' : '');
+}
+makeBtns('yk-start', [[6, 8], [8, 12], [12, 18], [10, 15], [16, 24]].map(([n, d]) => ({ html: F(n, d), n, d })),
+  it => { Object.assign(YK, { n0: it.n, d0: it.d, n: it.n, d: it.d, log: [], msg: '' }); ykRender(); });
+(function () {
+  const host = document.getElementById('yk-div');
+  [2, 3, 5].forEach(k => {
+    const b = document.createElement('button'); b.className = 'act-btn'; b.textContent = '÷' + k;
+    b.onclick = () => {
+      if (gcd(YK.n, YK.d) === 1) { YK.msg = 'もう 約分 できないよ。'; }
+      else if (YK.n % k || YK.d % k) { YK.msg = YK.n + ' と ' + YK.d + ' の 両方を ' + k + ' で わりきる ことは できない。ほかの 数で。'; }
+      else { YK.n /= k; YK.d /= k; YK.log.push(k); YK.msg = ''; }
+      ykRender();
+    };
+    host.appendChild(b);
+  });
+  const r = document.createElement('button'); r.className = 'act-btn ghost'; r.textContent = 'もどす';
+  r.onclick = () => { Object.assign(YK, { n: YK.n0, d: YK.d0, log: [], msg: '' }); ykRender(); };
+  host.appendChild(r);
+})();
+
+renderFrac('b-list', { id: 'yk_4_10', mode: 'simplest', ans: { n: 2, d: 5 },
+  text: F(4, 10) + ' を 約分 しよう。',
+  ok: '4 と 10 は 両方 2で われる。4 ÷ 2 ＝ 2、10 ÷ 2 ＝ 5 で 2/5。2 と 5 を 両方 われる 数は もう ない。',
+  hint: '4 と 10 は どちらも 2の だんに いる。',
+  traps: { '2/10': '上だけ わった。下も 同じ 数で わる。', '4/5': '下だけ わった。上も ÷2。', '1/5': '上は ÷4、下は ÷2 に なってる。上と 下は 同じ 数で わる。' } });
+renderFrac('b-list', { id: 'yk_6_9', mode: 'simplest', ans: { n: 2, d: 3 },
+  text: F(6, 9) + ' を 約分 しよう。',
+  ok: '6 も 9 も 3の だん。6 ÷ 3 ＝ 2、9 ÷ 3 ＝ 3 で 2/3。',
+  hint: '6 と 9 を 両方 わりきれる 数は？ 2 では 9 が われない。',
+  traps: { '2/9': '上だけ わった。下も ÷3。', '6/3': '下だけ わった。上も ÷3。', '3/3': '上は ÷2、下は ÷3 に なってる。3/3 は 1 に なっちゃう。同じ 数で わる。' } });
+renderFrac('b-list', { id: 'yk_12_16', mode: 'simplest', ans: { n: 3, d: 4 },
+  text: F(12, 16) + ' を 約分 しよう。（2回 わっても いい）',
+  ok: '12 と 16 は 両方 4で われる。12 ÷ 4 ＝ 3、16 ÷ 4 ＝ 4 で 3/4。（÷2 を 2回 でも 同じ）',
+  hint: 'まず ÷2 して みよう。まだ われたら もう1回。',
+  traps: { '3/16': '上だけ わった。下も ÷4。', '12/4': '下だけ わった。上も ÷4。', '6/16': '上だけ ÷2 した。下も ÷2。' } });
+renderFrac('b-list', { id: 'yk_16_20', mode: 'simplest', ans: { n: 4, d: 5 },
+  text: F(16, 20) + ' を 約分 しよう。',
+  ok: '16 と 20 は 両方 4で われる。16 ÷ 4 ＝ 4、20 ÷ 4 ＝ 5 で 4/5。',
+  hint: '16 と 20 は どちらも 4の だんに いる。',
+  traps: { '4/20': '上だけ わった。下も ÷4。', '16/5': '下だけ わった。上も ÷4。', '4/10': '上は ÷4、下は ÷2 に なってる。同じ 数で わる。' } });
+
+/* ============ 3. 分母が 同じ ============ */
+drawRows('samefig', [
+  { label: '1/5', grid: 5, parts: [{ n: 1, d: 5, color: OR }] },
+  { label: '2/5', grid: 5, parts: [{ n: 2, d: 5, color: BL }] },
+  { label: '3/5', grid: 5, parts: [{ n: 1, d: 5, color: OR }, { n: 2, d: 5, color: BL }] }
+], null);
+renderFrac('c-list', { id: 'same_add', mode: 'simplest', ans: { n: 5, d: 7 },
+  text: F(2, 7) + ' ＋ ' + F(3, 7) + ' ＝ ？',
+  ok: '7こ切りの ピースが 2こと 3こで 5こ。ピースの 大きさは かわらないから 5/7。',
+  hint: '分母が 同じ。分子だけ たす。',
+  traps: { '5/14': '分母まで たした。7こ切りの ピースを たしても、7こ切りの まま。分母は 7。', '6/7': '2 ＋ 3 は？' } });
+renderFrac('c-list', { id: 'same_sub', mode: 'simplest', ans: { n: 1, d: 2 },
+  text: F(5, 8) + ' − ' + F(1, 8) + ' ＝ ？　（さいごに 約分 できるか 見て）',
+  ok: '5 − 1 ＝ 4 で 4/8。4 と 8 は 両方 4で われるから 1/2（半分）。',
+  hint: '分子だけ ひく。そのあと 約分。',
+  traps: { '6/8': 'ひき算 だよ。5 − 1 は？', '4/16': '分母まで たした。分母は 8 の まま。' } });
+
+/* ============ 4. 通分 ============ */
+const TB = { a1: 1, b1: 2, a2: 1, b2: 4, aligned: false };
+function tbRender() {
+  const { a1, b1, a2, b2, aligned } = TB, L = lcm(b1, b2), btn = document.getElementById('tb-align');
+  btn.textContent = aligned ? '↩️ もとに もどす' : '✂️ 同じ 大きさに 切りなおす';
+  if (!aligned) {
+    drawRows('tbfig', [
+      { label: a1 + '/' + b1, grid: b1, parts: [{ n: a1, d: b1, color: OR }] },
+      { label: a2 + '/' + b2, grid: b2, parts: [{ n: a2, d: b2, color: BL }] },
+      { label: 'あわせて', parts: [{ n: a1, d: b1, color: OR }, { n: a2, d: b2, color: BL }], q: '？' }
+    ], null);
+    document.getElementById('tb-label').innerHTML = (b1 === b2 ? '' :
+      'ピースの 大きさが ちがう（' + b1 + 'こ切り と ' + b2 + 'こ切り）。<br>あわせた 長さは「何分の 何」？ このままでは 言えない。');
+    return;
+  }
+  const m1 = L / b1, m2 = L / b2, s = a1 * m1 + a2 * m2, g = gcd(s, L);
+  drawRows('tbfig', [
+    { label: (a1 * m1) + '/' + L, grid: L, parts: [{ n: a1 * m1, d: L, color: OR }] },
+    { label: (a2 * m2) + '/' + L, grid: L, parts: [{ n: a2 * m2, d: L, color: BL }] },
+    { label: s + '/' + L, grid: L, parts: [{ n: a1 * m1, d: L, color: OR }, { n: a2 * m2, d: L, color: BL }] }
+  ], null);
+  const big = Math.max(b1, b2), small = Math.min(b1, b2), mult = [];
+  for (let x = big; x <= L; x += big) mult.push(x === L ? '<b>' + x + '</b>' : x);
+  const conv = (a, b, m) => F(a, b) + ' ＝ ' + F(a * m, L) + (m === 1 ? '（そのまま）' : '（×' + m + '）');
+  document.getElementById('tb-label').innerHTML =
+    '<span style="font-size:14px">大きい ほうの 分母 ' + big + ' の だん：<span class="kuku">' + mult.join(', ') + '</span> → ' + small + ' でも われる → <b>' + L + 'こに 切りなおす</b></span><br>' +
+    conv(a1, b1, m1) + '　' + conv(a2, b2, m2) + '<br>あわせて ' + F(s, L) + (g > 1 ? ' ＝ ' + F(s / g, L / g) + '（約分）' : '');
+}
+makeBtns('tb-pairs', [[1, 2, 1, 4], [1, 2, 1, 3], [1, 4, 1, 6], [2, 3, 1, 4]].map(([a1, b1, a2, b2]) =>
+  ({ html: F(a1, b1) + 'と' + F(a2, b2), a1, b1, a2, b2 })),
+  it => { Object.assign(TB, { a1: it.a1, b1: it.b1, a2: it.a2, b2: it.b2, aligned: false }); tbRender(); });
+document.getElementById('tb-align').onclick = () => { TB.aligned = !TB.aligned; tbRender(); };
+
+renderInput('d-list', { id: 'cd_2_8', text: F(1, 2) + ' と ' + F(3, 8) + '。分母を いくつに そろえる？', answer: 8,
+  ok: '8 は 2で われる（パターン1）。だから 8 に そろえる。1/2 ＝ 4/8。',
+  hint: '大きい ほうの 分母 8 は、2で わりきれる？',
+  traps: { '16': '2 × 8 ＝ 16 でも そろうけど、8 は 2で われるから 8 で いい。小さい ほうが らく。', '10': '分母を たしても そろわない。8 は 2で われる？' } });
+renderInput('d-list', { id: 'cd_3_4', text: F(1, 3) + ' と ' + F(1, 4) + '。いちばん 小さい そろえ方は？', answer: 12,
+  ok: '4の だん 4, 8, 12 … 12 で はじめて 3でも われる。1/3 ＝ 4/12、1/4 ＝ 3/12。',
+  hint: '大きい ほうの 4の だんを 書いて いこう。4, 8, … 3で われるのは？',
+  traps: { '7': '分母を たしても そろわない。4の だん 4, 8, 12 … 3で われるのは？', '4': '4 は 3で われない。4の だんを つづけよう。', '8': '8 は 3で われない（8 ÷ 3 は あまりが 出る）。もう1つ 先へ。' } });
+renderInput('d-list', { id: 'cd_6_8', text: F(1, 6) + ' と ' + F(3, 8) + '。いちばん 小さい そろえ方は？', answer: 24,
+  ok: '8の だん 8, 16, 24 … 24 で はじめて 6でも われる。1/6 ＝ 4/24、3/8 ＝ 9/24。',
+  hint: '8の だんを 書いて いこう。8, 16, … 6で われるのは？',
+  traps: { '48': '6 × 8 ＝ 48 でも そろう。でも 8の だん 8, 16, 24 で もう 6で われる。もっと 小さく できる。', '14': '分母を たしても そろわない。8の だんを 書いて いこう。', '8': '8 は 6で われない。', '12': '12 は 6で われるけど、8で われない（12 ÷ 8 は あまりが 出る）。', '16': '16 は 6で われない。もう1つ 先へ。' } });
+renderChoice('d-list', { id: 'cd_ok24', text: F(1, 4) + ' と ' + F(1, 6) + ' を、12 じゃなくて <b>24</b> に そろえても いい？',
+  options: ['いい（答えは 同じ。でも さいごに 約分が いる ことが 多い）', 'ダメ（12 じゃないと まちがい）', '24 では そろわない'],
+  answer: 0,
+  ok: '24 は 4でも 6でも われるから そろう。1/4 ＝ 6/24、1/6 ＝ 4/24、あわせて 10/24 ＝ 5/12（約分）。12 で やった ときと 同じ 答え。',
+  hint: '24 は 4で われる？ 6で われる？ われるなら そろう。' });
+col('d-list');
+
+/* ============ 5. たし算 ============ */
+makeStepper('st5-ex', 'st5', 'st5-next', 'st5-reset', [
+  { html: F(1, 4) + '＋' + F(1, 6), q: 'れい：' + F(1, 4) + ' ＋ ' + F(1, 6), steps: [
+    '<b>そろえる</b>：大きい ほうの 分母 6 の だん <span class="kuku">6, <b>12</b></span>。12 は 4 でも われる → 分母は 12',
+    F(1, 4) + ' ＝ ' + F(3, 12) + '（上も 下も ×3）、' + F(1, 6) + ' ＝ ' + F(2, 12) + '（×2）',
+    '<b>分子だけ たす</b>：' + F(3, 12) + ' ＋ ' + F(2, 12) + ' ＝ ' + F(5, 12),
+    '<b>約分</b>：5 と 12 を 両方 われる 数は ない → 答えは ' + F(5, 12)
+  ] },
+  { html: F(1, 6) + '＋' + F(1, 3), q: 'れい：' + F(1, 6) + ' ＋ ' + F(1, 3), steps: [
+    '<b>そろえる</b>：6 は 3 で われる（パターン1）→ 分母は 6',
+    F(1, 3) + ' ＝ ' + F(2, 6) + '（×2）。' + F(1, 6) + ' は そのまま',
+    '<b>分子だけ たす</b>：' + F(1, 6) + ' ＋ ' + F(2, 6) + ' ＝ ' + F(3, 6),
+    '<b>約分</b>：3 と 6 は 両方 3 で われる → ' + F(1, 2) + '（ちょうど 半分！）'
+  ] },
+  { html: F(3, 4) + '＋' + F(1, 2), q: 'れい：' + F(3, 4) + ' ＋ ' + F(1, 2), steps: [
+    '<b>そろえる</b>：4 は 2 で われる → 分母は 4',
+    F(1, 2) + ' ＝ ' + F(2, 4) + '（×2）',
+    '<b>分子だけ たす</b>：' + F(3, 4) + ' ＋ ' + F(2, 4) + ' ＝ ' + F(5, 4),
+    '1 を こえた！ ' + F(4, 4) + ' が 1 だから ' + F(5, 4) + ' ＝ ' + M(1, 1, 4) + '。' + F(5, 4) + ' の ままでも 正解'
+  ] }
+]);
+
+renderFrac('e-list', { id: 'add_2_4', mode: 'simplest', ans: { n: 3, d: 4 },
+  text: F(1, 2) + ' ＋ ' + F(1, 4) + ' ＝ ？',
+  ok: '1/2 ＝ 2/4。2/4 ＋ 1/4 ＝ 3/4。3 と 4 は もう 約分 できない。',
+  hint: 'まず そろえる。1/2 ＝ □/4。',
+  traps: { '2/6': '分子どうし・分母どうしを たした。ピースの 大きさが ちがうから、先に そろえる（1/2 ＝ 2/4）。', '2/4': '1/2 の 分母を 4 に したのに、分子が 1 の まま。上も 下も ×2 で 2/4。', '3/8': '分母まで たした。そろえた あとは 分子だけ たす。' } });
+renderFrac('e-list', { id: 'add_3_2', mode: 'simplest', ans: { n: 5, d: 6 },
+  text: F(1, 3) + ' ＋ ' + F(1, 2) + ' ＝ ？',
+  ok: '3 と 2 → 6 に そろえる。1/3 ＝ 2/6、1/2 ＝ 3/6。2/6 ＋ 3/6 ＝ 5/6。',
+  hint: '3の だん 3, 6 … 2で われるのは？ そこに そろえる。',
+  traps: { '2/5': '分子どうし・分母どうしを たした。2/5 は 1/2 より 小さい！ たしたのに へった。まず 6 に そろえる。', '2/6': '分母は 6 に できた。でも 分子も かえる：1/3 ＝ 2/6、1/2 ＝ 3/6。', '5/12': '分母まで たした（6 ＋ 6）。そろえたら 分子だけ たす。' } });
+renderFrac('e-list', { id: 'add_5_10', mode: 'simplest', ans: { n: 1, d: 2 },
+  text: F(2, 5) + ' ＋ ' + F(1, 10) + ' ＝ ？',
+  ok: '2/5 ＝ 4/10。4/10 ＋ 1/10 ＝ 5/10。5 と 10 は 5で われる → 1/2。（0.4 ＋ 0.1 ＝ 0.5 ＝ 半分 と 小数でも たしかめられる）',
+  hint: '10 は 5で われる。2/5 ＝ □/10。',
+  traps: { '3/15': '分子どうし・分母どうしを たした。10 は 5で われるから、10 に そろえる。', '3/10': '2/5 を 10分の 何に すると？ 分母 ×2 なら 分子も ×2 → 4/10。', '5/20': '分母まで たした。そろえたら 分子だけ。' } });
+renderFrac('e-list', { id: 'add_4_6', mode: 'simplest', ans: { n: 5, d: 12 },
+  text: F(1, 4) + ' ＋ ' + F(1, 6) + ' ＝ ？',
+  ok: '4 と 6 → 12。1/4 ＝ 3/12（×3）、1/6 ＝ 2/12（×2）。3/12 ＋ 2/12 ＝ 5/12。',
+  hint: '6の だん 6, 12 … 4で われるのは？',
+  traps: { '2/10': '分子どうし・分母どうしを たした。まず 12 に そろえる。', '2/12': '分母は 12 に できた。でも 1/4 ＝ 3/12、1/6 ＝ 2/12。分子も かえる。', '5/24': '分母まで たした。12 ＋ 12 じゃなくて 12 の まま。' } });
+renderFrac('e-list', { id: 'add_over1', mode: 'simplest', whole: true, ans: { n: 5, d: 4 },
+  text: F(3, 4) + ' ＋ ' + F(1, 2) + ' ＝ ？　（1 を こえたら、仮分数でも 帯分数でも いい）',
+  ok: '1/2 ＝ 2/4。3/4 ＋ 2/4 ＝ 5/4。4/4 が 1 だから 5/4 ＝ 1と 1/4。どちらの 書き方でも 正解。',
+  hint: '1/2 ＝ □/4。答えが 1 を こえても だいじょうぶ。',
+  traps: { '4/6': '分子どうし・分母どうしを たした。まず 4 に そろえる。', '4/4': '1/2 を 4分の何に したら いい？ 分子も ×2 → 2/4。', '5/8': '分母まで たした。そろえたら 分子だけ たす。', '1 1/2': '5/4 は 4/4 と 1/4。のこりは 1/4。' } });
+renderFrac('e-list', { id: 'add_over2', mode: 'simplest', whole: true, ans: { n: 17, d: 12 },
+  text: F(2, 3) + ' ＋ ' + F(3, 4) + ' ＝ ？　（1 を こえたら、仮分数でも 帯分数でも いい）',
+  ok: '2/3 ＝ 8/12（×4）、3/4 ＝ 9/12（×3）。8 ＋ 9 ＝ 17 で 17/12。12/12 が 1 だから 1と 5/12。',
+  hint: '4の だん 4, 8, 12 … 3で われるのは？ 2/3 ＝ □/12、3/4 ＝ □/12。',
+  traps: { '5/7': '分子どうし・分母どうしを たした。まず 12 に そろえる。', '5/12': '分母は 12 で いい。でも 2/3 ＝ 8/12、3/4 ＝ 9/12。分子も ×4、×3。', '17/24': '分母まで たした。そろえたら 分子だけ。', '1 4/12': '17/12 から 12/12 を とると、のこりは 5/12。' } });
+
+/* ============ 6. ひき算 ============ */
+drawRows('subfig', [
+  { label: '3/6', grid: 6, parts: [{ n: 3, d: 6, color: OR }] },
+  { label: '2/6', grid: 6, parts: [{ n: 2, d: 6, color: BL }] },
+  { label: 'ちがい', grid: 6, parts: [{ n: 2, d: 6, color: FADE }, { n: 1, d: 6, color: GR }] }
+], 1 / 3);
+makeStepper('st6-ex', 'st6', 'st6-next', 'st6-reset', [
+  { html: F(1, 2) + '−' + F(1, 3), q: 'れい：' + F(1, 2) + ' − ' + F(1, 3), steps: [
+    '<b>そろえる</b>：3の だん <span class="kuku">3, <b>6</b></span>。6 は 2 でも われる → 分母は 6',
+    F(1, 2) + ' ＝ ' + F(3, 6) + '（×3）、' + F(1, 3) + ' ＝ ' + F(2, 6) + '（×2）',
+    '<b>分子だけ ひく</b>：' + F(3, 6) + ' − ' + F(2, 6) + ' ＝ ' + F(1, 6),
+    '<b>約分</b>：1 と 6 → もう できない。答えは ' + F(1, 6)
+  ] },
+  { html: F(5, 6) + '−' + F(1, 2), q: 'れい：' + F(5, 6) + ' − ' + F(1, 2), steps: [
+    '<b>そろえる</b>：6 は 2 で われる → 分母は 6',
+    F(1, 2) + ' ＝ ' + F(3, 6) + '（×3）',
+    '<b>分子だけ ひく</b>：' + F(5, 6) + ' − ' + F(3, 6) + ' ＝ ' + F(2, 6),
+    '<b>約分</b>：2 と 6 は 両方 2 で われる → ' + F(1, 3)
+  ] },
+  { html: '1−' + F(1, 3), q: 'れい：1 − ' + F(1, 3), steps: [
+    '1 は「ぜんぶ」。3こに 切ると ' + F(3, 3) + '（3こ ぜんぶ）',
+    F(3, 3) + ' − ' + F(1, 3) + ' ＝ ' + F(2, 3) + '（3こから 1こ とると 2こ）'
+  ] }
+]);
+
+renderFrac('f-list', { id: 'sub_4_2', mode: 'simplest', ans: { n: 1, d: 4 },
+  text: F(3, 4) + ' − ' + F(1, 2) + ' ＝ ？',
+  ok: '1/2 ＝ 2/4。3/4 − 2/4 ＝ 1/4。',
+  hint: '1/2 ＝ □/4 に してから ひく。',
+  traps: { '2/2': '分子どうし・分母どうしを ひいた。2/2 は 1 で、3/4 より 大きい！ まず 4 に そろえる。', '2/4': '1/2 の 分母を 4 に したのに、分子が 1 の まま。1/2 ＝ 2/4。', '1/2': '3/4 − 1/4 に なってる？ 1/2 は 2/4。' } });
+renderFrac('f-list', { id: 'sub_6_3', mode: 'simplest', ans: { n: 1, d: 2 },
+  text: F(5, 6) + ' − ' + F(1, 3) + ' ＝ ？　（さいごに 約分 できるか 見て）',
+  ok: '1/3 ＝ 2/6。5/6 − 2/6 ＝ 3/6。3で 約分して 1/2。',
+  hint: '6 は 3で われる。1/3 ＝ □/6。',
+  traps: { '4/3': '分子どうし・分母どうしを ひいた。4/3 は 1 より 大きい！ ひいたのに ふえた。まず そろえる。', '4/6': '1/3 ＝ 2/6。分子も ×2。', '2/3': '4/6 を 約分した？ その前に 1/3 ＝ 2/6 に なおそう。' } });
+renderFrac('f-list', { id: 'sub_3_4', mode: 'simplest', ans: { n: 5, d: 12 },
+  text: F(2, 3) + ' − ' + F(1, 4) + ' ＝ ？',
+  ok: '2/3 ＝ 8/12、1/4 ＝ 3/12。8 − 3 ＝ 5 で 5/12。',
+  hint: '3 と 4 → 12。2/3 ＝ □/12、1/4 ＝ □/12。',
+  traps: { '1/12': '分母は 12 で いい。でも 2/3 ＝ 8/12、1/4 ＝ 3/12。分子も かえる。', '1/1': '分子どうし・分母どうしを ひいた。1/1 は 1 で、2/3 より 大きい！ まず そろえる。', '11/12': 'ひき算 だよ。8 − 3 は？' } });
+renderFrac('f-list', { id: 'sub_10_2', mode: 'simplest', ans: { n: 1, d: 5 },
+  text: F(7, 10) + ' − ' + F(1, 2) + ' ＝ ？　（さいごに 約分 できるか 見て）',
+  ok: '1/2 ＝ 5/10。7/10 − 5/10 ＝ 2/10 ＝ 1/5（÷2）。（0.7 − 0.5 ＝ 0.2 でも たしかめられる）',
+  hint: '10 は 2で われる。1/2 ＝ □/10。',
+  traps: { '6/8': '分子どうし・分母どうしを ひいた。まず 10 に そろえる。', '6/10': '1/2 ＝ 5/10。分子も ×5。', '3/5': '6/10 を 約分した？ その前に 1/2 ＝ 5/10 に なおそう。' } });
+renderFrac('f-list', { id: 'sub_mixed', mode: 'simplest', whole: true, ans: { n: 5, d: 4 },
+  text: M(1, 3, 4) + ' − ' + F(1, 2) + ' ＝ ？　（整数の らんも 使える）',
+  ok: '整数の 1 は そのまま。分数の ところ：3/4 − 1/2 ＝ 3/4 − 2/4 ＝ 1/4。だから 1と 1/4（5/4 でも 正解）。',
+  hint: '整数の 1 は そのまま のこす。3/4 − 1/2 だけ 計算しよう。',
+  traps: { '1/4': '整数の 1 を わすれて いる。1 は そのまま のこる → 1と 1/4。', '1 2/4': '1/2 ＝ 2/4。分子も ×2 して から ひこう。', '1 2/2': '分子どうし・分母どうしを ひいた。まず 4 に そろえる。', '2/2': '分子どうし・分母どうしを ひいた。まず 4 に そろえる。' } });
+
+/* ============ 7. 文章題 ============ */
+renderFrac('g-list', { id: 'w_bolo', mode: 'simplest', ans: { n: 7, d: 12 },
+  text: '🍰 bolo（ケーキ）を、はるが ' + F(1, 4) + '、お母さんが ' + F(1, 3) + ' 食べた。2人 あわせて ケーキの 何分の 何を 食べた？',
+  ok: '「あわせて」だから たし算。4 と 3 → 12。1/4 ＝ 3/12、1/3 ＝ 4/12。3/12 ＋ 4/12 ＝ 7/12。（のこりは 5/12）',
+  hint: '「あわせて」は たし算。4 と 3 は 何に そろえる？',
+  traps: { '2/7': '分子どうし・分母どうしを たした。まず 12 に そろえる。', '2/12': '分母は 12 で いい。でも 1/4 ＝ 3/12、1/3 ＝ 4/12。', '7/24': '分母まで たした。12 の まま。', '1/12': 'ひき算に なってる。「あわせて」は たし算。' } });
+renderFrac('g-list', { id: 'w_juice', mode: 'simplest', ans: { n: 5, d: 12 }, unit: 'L',
+  text: '🧃 ジュースが ' + F(3, 4) + ' L ある。' + F(1, 3) + ' L 飲んだ。のこりは 何L？',
+  ok: '「のこり」だから ひき算。3/4 ＝ 9/12、1/3 ＝ 4/12。9/12 − 4/12 ＝ 5/12 L。',
+  hint: '「のこり」は ひき算。4 と 3 → 12 に そろえる。',
+  traps: { '2/1': '分子どうし・分母どうしを ひいた。2/1 は 2L！ もとより ふえちゃった。まず そろえる。', '2/12': '分母は 12 で いい。でも 3/4 ＝ 9/12、1/3 ＝ 4/12。', '13/12': 'たし算に なってる。「のこり」は ひき算。' } });
+renderFrac('g-list', { id: 'w_michi', mode: 'simplest', ans: { n: 9, d: 10 }, unit: 'km',
+  text: '🚶 家から 公園まで ' + F(2, 5) + ' km、公園から 学校まで ' + F(1, 2) + ' km。家から 公園を 通って 学校まで、ぜんぶで 何km？',
+  ok: '5 と 2 → 10。2/5 ＝ 4/10、1/2 ＝ 5/10。あわせて 9/10 km。（小数なら 0.4 ＋ 0.5 ＝ 0.9 km）',
+  hint: '「ぜんぶで」は たし算。5の だん 5, 10 … 2で われるのは？',
+  traps: { '3/7': '分子どうし・分母どうしを たした。まず 10 に そろえる。', '3/10': '2/5 ＝ 4/10、1/2 ＝ 5/10。分子も かえる。', '9/20': '分母まで たした。10 の まま。', '1/10': 'ひき算に なってる。「ぜんぶで」は たし算。' } });
+
+/* ---- 結果 ---- */
+function showResult() {
+  const box = document.getElementById('result-box');
+  box.style.display = 'block';
+  const firstCount = Object.values(tracking).filter(t => t.result === 'first').length;
+  document.getElementById('result-score').textContent = firstCount + ' / ' + TOTAL_Q + ' 一発クリア';
+  const msg = document.getElementById('result-msg');
+  if (firstCount === TOTAL_Q) msg.textContent = 'Perfeito! 💯 そろえて たす・ひく が できた！';
+  else if (firstCount >= TOTAL_Q - 4) msg.textContent = 'Muito bom! 「まず そろえる」が 使えてる。';
+  else msg.textContent = 'テープの 図で「切りなおす」を もう1回 見て、ピースの 大きさを そろえよう。';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+<script src="game.js"></script>
+</body>
+</html>

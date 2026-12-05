@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算数26 — 分数の かけ算</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: #2d2d2d;
+    background: #f5f5f5;
+    font-size: 15px;
+    line-height: 1.8;
+    padding: 16px;
+  }
+  .page { max-width: 640px; margin: 0 auto; }
+
+  .header { text-align: center; padding: 20px 0 12px; }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #3498db, #2ecc71);
+    color: #fff; padding: 4px 16px; border-radius: 16px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  }
+  .header h1 { font-size: 22px; font-weight: 900; margin-top: 8px; color: #2c3e50; }
+  .header .sub { font-size: 13px; color: #888; }
+
+  .card {
+    background: #fff; border-radius: 16px; padding: 20px 22px;
+    margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 17px; font-weight: 900; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p { margin-bottom: 10px; }
+
+  .equation {
+    text-align: center; font-size: 22px; font-weight: 900;
+    margin: 14px 0; color: #2c3e50;
+    background: #f8f9fa; border-radius: 10px; padding: 12px;
+  }
+
+  .tip {
+    background: #f0f7ff; border-left: 4px solid #3498db;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .tip b { color: #2980b9; }
+  .callout-green {
+    background: #eafff0; border-left: 4px solid #27ae60;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-green b { color: #27ae60; }
+  .callout-orange {
+    background: #fff8f0; border-left: 4px solid #e67e22;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-orange b { color: #e67e22; }
+
+  .vocab { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .vocab-chip {
+    background: #eaf6ff; border: 1px solid #bee0fa; border-radius: 8px;
+    padding: 4px 10px; font-size: 12px;
+  }
+  .vocab-chip .pt { font-weight: 700; color: #2980b9; }
+
+  .practice-q {
+    background: #fafafa; border: 2px solid #e0e0e0; border-radius: 12px;
+    padding: 16px; margin: 18px 0 12px; position: relative;
+  }
+  .practice-q .q-num {
+    position: absolute; top: -10px; left: 12px;
+    background: #3498db; color: #fff;
+    width: 26px; height: 26px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900;
+  }
+  .practice-q .q-text { font-size: 15px; margin-bottom: 10px; padding-top: 4px; }
+  .answer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .answer-row input {
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 700;
+    border: 2px solid #ddd; border-radius: 8px; padding: 8px 12px;
+    text-align: center; outline: none; background: #fff; width: 130px;
+  }
+  .answer-row input:focus { border-color: #3498db; }
+  .answer-row input.correct { border-color: #27ae60; background: #eafff0; }
+  .answer-row input.wrong { border-color: #e74c3c; background: #fff5f5; }
+  .answer-row .unit { font-size: 16px; font-weight: 700; color: #888; }
+  .check-btn {
+    font-family: 'Nunito', sans-serif;
+    background: #3498db; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .check-btn:hover { background: #2980b9; }
+  .feedback { margin-top: 8px; font-size: 14px; font-weight: 700; min-height: 22px; }
+  .feedback.correct { color: #27ae60; }
+  .feedback.wrong { color: #e74c3c; }
+  .result-box {
+    text-align: center; padding: 20px; background: #f0f7ff;
+    border-radius: 12px; margin-top: 16px; display: none;
+  }
+  .result-box .score { font-size: 32px; font-weight: 900; color: #2c3e50; }
+  .result-box .msg { font-size: 14px; color: #666; margin-top: 6px; }
+
+  /* ---- このレッスン用 ---- */
+  .row-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .act-btn {
+    flex: 1; font-family: 'Nunito', sans-serif;
+    background: #3498db; color: #fff; border: none; border-radius: 10px;
+    padding: 12px 10px; font-size: 15px; font-weight: 900; cursor: pointer;
+  }
+  .act-btn:hover { background: #2980b9; }
+  .act-btn.ghost { background: #fff; color: #777; border: 2px solid #ddd; }
+  .act-btn.ghost:hover { border-color: #bbb; color: #444; }
+  .act-btn:disabled { background: #ccc; cursor: default; }
+
+  .choice-btn {
+    flex: 1; font-family: 'Nunito', sans-serif;
+    background: #fff; color: #2c3e50; border: 3px solid #ddd; border-radius: 12px;
+    padding: 14px 10px; font-size: 26px; font-weight: 900; cursor: pointer;
+  }
+  .choice-btn:hover { border-color: #3498db; }
+  .choice-btn.correct { border-color: #27ae60; background: #eafff0; color: #1e8449; }
+  .choice-btn.wrong { border-color: #e74c3c; background: #fff5f5; color: #c0392b; }
+  .choice-btn:disabled { cursor: default; }
+</style>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<style>
+  .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-btn.small { font-size: 16px; padding: 12px 6px; }
+  .choice-row.col { flex-direction: column; }
+  .choice-row.col .choice-btn.small { text-align: left; padding: 12px 14px; }
+  .fig-host { background: #fafcff; border: 2px solid #e3ecf5; border-radius: 12px; margin: 8px 0; padding: 6px; }
+  .fig-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  .slider-row { display: flex; align-items: center; gap: 10px; font-weight: 900; color: #2c3e50; margin: 6px 0; font-size: 13px; }
+  .slider-row input[type=range] { flex: 1; height: 34px; accent-color: #3498db; }
+  .state-label { text-align: center; font-size: 17px; font-weight: 900; padding: 6px 0 8px; color: #2c3e50; line-height: 2.2; }
+  .row-btns { flex-wrap: wrap; }
+  .row-btns .act-btn { flex: 1 1 56px; padding: 12px 6px; }
+  .row-btns .act-btn.on { background: #e67e22; }
+  .btn-cap { font-size: 12px; font-weight: 900; color: #7f8c8d; margin-top: 10px; }
+  .try-title { font-weight: 900; color: #8e44ad; margin: 14px 0 4px; }
+  .steps { counter-reset: st; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .steps div { counter-increment: st; position: relative; background: #f8f9fa; border-radius: 10px; padding: 10px 12px 10px 44px; font-size: 15px; line-height: 1.9; }
+  .steps div::before { content: counter(st); position: absolute; left: 10px; top: 12px; width: 24px; height: 24px; border-radius: 12px; background: #8e44ad; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+
+  /* 分数の 見た目 */
+  .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-weight: 900; }
+  .fr > span { font-size: 0.86em; padding: 0 3px; }
+  .fr > span:first-child { border-bottom: 2px solid currentColor; }
+  .fr s { color: #aab2bd; }
+  .fr em { font-style: normal; color: #e74c3c; font-size: 0.85em; margin-left: 2px; }
+  .q-text .fr, .choice-btn .fr, .steps .fr, .tip .fr, .callout-green .fr, .callout-orange .fr, p .fr { font-size: 1.05em; }
+
+  /* 分数を 入れる ます */
+  .answer-row.frac-row { gap: 10px; }
+  .frac-pre { font-size: 20px; font-weight: 900; color: #2c3e50; }
+  .frac-in { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .answer-row.frac-row input { width: 64px; padding: 4px 6px; font-size: 20px; }
+  .answer-row.frac-row input.f-whole { width: 54px; border-style: dashed; }
+  .answer-row.frac-row input::placeholder { font-size: 11px; color: #c0c6cc; font-weight: 700; }
+  .frac-bar { width: 72px; height: 3px; background: #2c3e50; border-radius: 2px; }
+  .feedback.almost { color: #e67e22; }
+</style>
+
+<div class="page">
+
+  <div class="header">
+    <div class="badge">算数 26</div>
+    <h1>✖️ 分数の かけ算</h1>
+    <div class="sub">Multiplicação de frações — 「〜の」は かけ算</div>
+  </div>
+
+  <!-- ===== 1. 分数 × 整数 ===== -->
+  <div class="card">
+    <div class="card-title">🔁 分数 × 整数 ＝ 同じ 分数を 何回も たす</div>
+    <p>かけ算は「<b>同じ 数を 何回も たす</b>」こと だった。3 × 4 ＝ 3 ＋ 3 ＋ 3 ＋ 3。<b>分数でも 同じ</b>。</p>
+    <div class="equation">[2/5] × 3 ＝ [2/5] ＋ [2/5] ＋ [2/5] ＝ [6/5]</div>
+    <p>下の ボタンで「どの 分数を」「何回 たすか」を かえて みよう。<b>色ごとに 1回 ぶん</b>。下の だんは、ピースを あつめて ならべ直した もの。</p>
+    <div class="btn-cap">どの 分数？</div>
+    <div class="row-btns" id="r-base"></div>
+    <div class="btn-cap">何回 たす？（× いくつ）</div>
+    <div class="row-btns" id="r-k"></div>
+    <div class="fig-host"><svg class="fig-svg" id="r-svg" viewBox="0 0 620 260"></svg></div>
+    <div class="state-label" id="r-label"></div>
+    <div class="callout-green">
+      <b>おぼえる こと</b><br>
+      ・<b>分母</b> ＝ ピース 1こ の 大きさ（5 なら「5こに 切った 1つ」）<br>
+      ・<b>分子</b> ＝ ピースが 何こ あるか<br>
+      たしても、かけても、<b>ピースの 大きさは かわらない → 分母は そのまま</b>。<br>
+      ふえるのは ピースの 数 だけ → <b>分子だけ ×</b> する。 [2/5] × 3 ＝ [2 × 3/5] ＝ [6/5]
+    </div>
+    <div class="callout-orange">
+      <b>⚠️ よくある まちがい</b>：[2/5] × 3 を [6/15] に する（分母にも × 3）。<br>
+      でも [6/15] を 約分すると [2/5]。<b>3回 たしたのに ぜんぜん ふえて いない</b>！ だから 分母に かけるのは まちがい。
+    </div>
+    <div class="tip">
+      <b>💡 1を こえたら</b>：[5/5] ＝ 1。だから [6/5] ＝ 1 と [1/5]（帯分数）。<b>どっちで 答えても OK</b>。<br>
+      <b>答えの 入れかた</b>：点線の 小さい ます ＝ 帯分数の 整数。いらなければ 空けて おく。上が 分子、下が 分母。
+    </div>
+    <div class="try-title">✋ やってみよう</div>
+    <div id="k-try"></div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="k-list"></div>
+  </div>
+
+  <!-- ===== 2. 整数の 何分の いくつ ===== -->
+  <div class="card">
+    <div class="card-title">🍰 「12こ の [1/3]」— 「の」は かけ算</div>
+    <p>「12こ の [1/3]」は、12こを <b>3つの グループに 同じ 数ずつ 分けた うちの 1グループ</b>。</p>
+    <div class="equation">12 の [1/3] ＝ 12 ÷ 3 ＝ 4</div>
+    <p>では「12こ の [2/3]」は？ 3つに 分けた グループの <b>2つ ぶん</b>。</p>
+    <div class="equation">12 の [2/3] ＝ 12 ÷ 3 × 2 ＝ 8</div>
+    <div class="btn-cap">ぜんぶ は？</div>
+    <div class="row-btns" id="g-total"></div>
+    <div class="btn-cap">何分の いくつ？</div>
+    <div class="row-btns" id="g-frac"></div>
+    <div class="fig-host"><svg class="fig-svg" id="g-svg" viewBox="0 0 620 150"></svg></div>
+    <div class="state-label" id="g-label"></div>
+    <div class="steps">
+      <div><b>分母</b>の 数で わる → グループ 1つ ぶん（12 ÷ 3 ＝ 4）</div>
+      <div><b>分子</b>の 数を かける → 何グループ ぶん？（4 × 2 ＝ 8）</div>
+    </div>
+    <div class="callout-green">
+      <b>👍 % と つながって いる</b><br>
+      50% ＝ [1/2]、25% ＝ [1/4]、10% ＝ [1/10]。<br>
+      算数21で「80€ の 25%」を 80 ÷ 4 ＝ 20 で 出した。あれは「80 の [1/4]」と 同じ こと。<br>
+      「10% は ÷10」も「[1/10] は ÷10」と 同じ。
+    </div>
+    <div class="tip">
+      <b>💡 「の」は かけ算</b>：12 の [2/3] ＝ 12 × [2/3] ＝ [24/3] ＝ 8。<br>
+      カード1と 同じ ルール（分子に かける）でも 出せる。でも <b>先に ÷ する ほうが 数が 小さくて らく</b>。<br>
+      ポルトガル語でも「[1/3] <b>de</b> 12」。de ＝ の ＝ ×。
+    </div>
+    <div class="callout-orange">
+      <b>⚠️ 分母と 分子を 逆に しない</b>：12 の [2/3] を「12 ÷ 2 × 3 ＝ 18」に すると、12 より 大きく なって しまう。<br>
+      [2/3] は 1より 小さい ＝ 12こ の 一部 だけ。<b>答えは 12 より 小さい はず</b>。さいごに いつも チェック。
+    </div>
+    <div class="try-title">✋ やってみよう</div>
+    <div id="n-try"></div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="n-list"></div>
+  </div>
+
+  <!-- ===== 3. 分数 × 分数 は 面積 ===== -->
+  <div class="card">
+    <div class="card-title">🟦 分数 × 分数 は 面積で 見る</div>
+    <p>[1/2] × [1/3] は「<b>[1/2] の [1/3]</b>」。テープを ならべても 見えにくい ので、<b>たて 1m・よこ 1m の 正方形の 板</b>（1m²）を 使う。</p>
+    <div class="steps">
+      <div><b>たて</b>に 1つめの 分母の 数で 切って、分子の 数 ぶん <b>オレンジ</b>に ぬる</div>
+      <div>こんどは <b>よこ</b>に 2つめの 分母の 数で 切って、分子の 数 ぶん <b>青</b>に ぬる</div>
+      <div>オレンジと 青が <b>重なった ところ（緑）</b>が 答え。板が 何こに 分かれたか が 分母</div>
+    </div>
+    <div class="btn-cap">しき を えらぶ</div>
+    <div class="row-btns" id="a-preset"></div>
+    <div class="btn-cap">どこまで 見る？</div>
+    <div class="row-btns" id="a-step"></div>
+    <div class="fig-host"><svg class="fig-svg" id="a-svg" viewBox="0 0 420 340" style="max-width:440px"></svg></div>
+    <div class="state-label" id="a-label"></div>
+    <div class="callout-green">
+      <b>図から わかる こと</b><br>
+      ・板が 何こに 分かれたか ＝ <b>分母 × 分母</b>（たて の 切れめ × よこ の 切れめ）<br>
+      ・緑が 何こ あるか ＝ <b>分子 × 分子</b><br>
+      だから [2/3] × [3/4] ＝ [2 × 3/3 × 4] ＝ [6/12]。
+    </div>
+    <div class="try-title">✋ やってみよう（図を 動かして 数えて いい）</div>
+    <div id="a-try"></div>
+  </div>
+
+  <!-- ===== 4. 計算の ルール ===== -->
+  <div class="card">
+    <div class="card-title">✖️ 計算の ルール — 上は 上、下は 下</div>
+    <div class="equation">[分子 × 分子/分母 × 分母]</div>
+    <div class="equation">[2/3] × [4/5] ＝ [2 × 4/3 × 5] ＝ [8/15]</div>
+    <div class="tip">
+      <b>💡 整数は 分母が 1 の 分数</b>：3 ＝ [3/1]（1こに 切った ピースが 3こ）。<br>
+      だから [2/5] × 3 ＝ [2/5] × [3/1] ＝ [6/5]。<b>カード1と 同じ ルール</b>に なる。
+    </div>
+    <div class="callout-orange">
+      <b>⚠️ たし算と ちがう！</b><br>
+      たし算・ひき算 は ピースの 大きさを そろえる（<b>通分</b>）が ひつよう。<br>
+      かけ算 は <b>通分 いらない</b>。分母も そのまま かける。[2/3] × [4/5] を [10/15] × [12/15] に しなくて いい。<br>
+      それに、上と下を「たす」のも ダメ。[2/3] × [4/5] は [6/8] では ない。
+    </div>
+    <div class="callout-green">
+      <b>さいごに 約分</b>：答えが 約分 できたら、約分 して 答える。<br>
+      [6/12] → 分子も 分母も ÷6 → [1/2]。まだ われる 数が ないか、2・3・5 で ためして みよう。
+    </div>
+    <div class="try-title">✏️ もんだい（約分 できる ときは 約分 して 答える）</div>
+    <div id="r-list"></div>
+  </div>
+
+  <!-- ===== 5. 先に 約分 ===== -->
+  <div class="card">
+    <div class="card-title">✂️ チャレンジ：かける 前に 約分すると らく</div>
+    <p>[4/9] × [3/8] を そのまま かけると [12/72]。数が 大きくて、約分が たいへん（÷12）。</p>
+    <p><b>かける 前に</b>、上の 数と 下の 数で 同じ 数で われる ペアを さがす。<b>ななめ</b>でも いい。</p>
+    <div class="steps">
+      <div>4（上）と 8（下）→ どちらも ÷4 → <b>1 と 2</b></div>
+      <div>3（上）と 9（下）→ どちらも ÷3 → <b>1 と 3</b></div>
+      <div>のこりを かける：上 1 × 1 ＝ 1、下 3 × 2 ＝ 6 → <b>[1/6]</b></div>
+    </div>
+    <div class="equation">
+      <span class="fr"><span><s>4</s><em>1</em></span><span><s>9</s><em>3</em></span></span> ×
+      <span class="fr"><span><s>3</s><em>1</em></span><span><s>8</s><em>2</em></span></span> ＝ [1/6]
+    </div>
+    <div class="tip"><b>💡 ルール</b>：わって いいのは「<b>上の 数 1つ と 下の 数 1つ</b>」の ペア。上どうし・下どうし で わっては ダメ。</div>
+    <div class="try-title">✏️ チャレンジ もんだい</div>
+    <div id="y-list"></div>
+  </div>
+
+  <!-- ===== 6. 大きく なる？ 小さく なる？ ===== -->
+  <div class="card">
+    <div class="card-title">🤔 かけたら 大きく なる？ 小さく なる？</div>
+    <p>整数の かけ算 では、かけると ふえた（12 × 2 ＝ 24）。でも <b>分数を かけると</b>…？ スライダーを 動かして みよう。</p>
+    <div class="fig-host"><svg class="fig-svg" id="b-svg" viewBox="0 0 620 120"></svg></div>
+    <div class="slider-row">小さい 分数 <input type="range" id="b-x" min="0" max="6" value="2"> 大きい 分数</div>
+    <div class="state-label" id="b-label"></div>
+    <div class="callout-green">
+      <b>かけ算 ＝「〜の」</b> と 考えると わかる。<br>
+      ・<b>1より 小さい</b> 分数を かける ＝ その <b>一部 だけ とる</b> → 小さく なる（12 の [1/2] は 6）<br>
+      ・<b>1</b> を かける ＝ そのまま（[4/4] ＝ 1）<br>
+      ・<b>1より 大きい</b> 分数（[3/2] など）を かける → 大きく なる<br>
+      見分けかた：<b>分子 ＜ 分母</b> なら 1より 小さい。
+    </div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="s-list"></div>
+  </div>
+
+  <!-- ===== 7. 文章題 ===== -->
+  <div class="card">
+    <div class="card-title">🍕 文章題 — 「〜の」を 見つけたら かけ算</div>
+    <div class="steps">
+      <div>「<b>何の</b> 分数か」を 見つける（「ジュースの [2/3]」なら ジュース）</div>
+      <div>「それ × 分数」の 式に する</div>
+      <div>約分 して 答える。答えが 大きすぎ・小さすぎ ないか チェック</div>
+    </div>
+    <div class="try-title">✏️ もんだい</div>
+    <div id="w-list"></div>
+  </div>
+
+  <!-- ===== ことば ===== -->
+  <div class="card">
+    <div class="card-title">📚 ことば（ポルトガル語 ↔ 日本語）</div>
+    <div class="vocab">
+      <span class="vocab-chip"><span class="pt">multiplicação</span> かけ算</span>
+      <span class="vocab-chip"><span class="pt">fração</span> 分数</span>
+      <span class="vocab-chip"><span class="pt">numerador</span> 分子</span>
+      <span class="vocab-chip"><span class="pt">denominador</span> 分母</span>
+      <span class="vocab-chip"><span class="pt">[1/3] de 12</span> 12 の 3分の1（de ＝ の ＝ ×）</span>
+      <span class="vocab-chip"><span class="pt">simplificar</span> 約分する</span>
+      <span class="vocab-chip"><span class="pt">fração irredutível</span> もう 約分 できない 分数</span>
+      <span class="vocab-chip"><span class="pt">fração imprópria</span> 仮分数</span>
+      <span class="vocab-chip"><span class="pt">número misto</span> 帯分数</span>
+      <span class="vocab-chip"><span class="pt">produto</span> かけ算の 答え（積）</span>
+      <span class="vocab-chip"><span class="pt">metade / um terço / um quarto</span> 半分 / 3分の1 / 4分の1</span>
+    </div>
+    <div class="result-box" id="result-box">
+      <div class="score" id="result-score"></div>
+      <div class="msg" id="result-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzMtLhBPLYJyCAL_SS4TDoRKw4YKGLvl78YkR6KgAPsoj1-L9GdzMBbiqnKePxO8XNZ/exec';
+const LESSON_ID = 'lesson_26_bunsu_kakeru';
+const tracking = {};
+let TOTAL_Q = 0;   // 問題を つくるたびに 数える
+let submitted = false;
+let qNo = 0;
+
+/* ---- 分数の 見た目：文の 中の [a/b] を 分数に する ---- */
+function F(n, d) { return '<span class="fr"><span>' + n + '</span><span>' + d + '</span></span>'; }
+const FR_RE = /\[([^\/\[\]]+)\/([^\/\[\]]+)\]/g;
+function fx(s) { return String(s).replace(FR_RE, (m, a, b) => F(a, b)); }
+function plain(s) { return String(s).replace(FR_RE, '$1/$2').replace(/<[^>]+>/g, ''); }
+document.querySelectorAll('.page > .card').forEach(c => { c.innerHTML = fx(c.innerHTML); });
+
+function record(id, ok, detail) {
+  if (!tracking[id]) tracking[id] = { attempts: 0, correct: false, result: '', answer: '', wrong_answers: [] };
+  const t = tracking[id];
+  if (t.correct) return t;
+  t.attempts++;
+  t.answer = String(detail.answer);
+  if (ok) {
+    t.correct = true;
+    t.result = t.attempts === 1 ? 'first' : 'retry';
+  } else {
+    t.result = 'wrong';
+    t.wrong_answers.push(String(detail.answer));
+  }
+  Object.assign(t, { target: detail.target });
+  maybeFinish();
+  return t;
+}
+
+function maybeFinish() {
+  const n = Object.values(tracking).filter(t => t.correct).length;
+  if (n >= TOTAL_Q) { showResult(); sendToSheet(); }
+}
+
+/* ---- 選ぶ問題（共通） ---- */
+const CHOICE_QS = {};
+function renderChoice(hostId, q) {
+  CHOICE_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + fx(q.text) + '</div>' +
+    '<div class="choice-row" id="' + q.id + '-btns">' +
+    q.options.map((o, i) => '<button class="choice-btn small" onclick="choiceCheck(\'' + q.id + '\',' + i + ',this)">' + fx(o) + '</button>').join('') +
+    '</div><div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function choiceCheck(id, i, btn) {
+  const q = CHOICE_QS[id];
+  if (tracking[id] && tracking[id].correct) return;
+  const ok = i === q.answer;
+  record(id, ok, { answer: plain(q.options[i]), target: plain(q.options[q.answer]) });
+  const fb = document.getElementById(id + '-fb');
+  if (ok) {
+    btn.className = 'choice-btn small correct';
+    document.querySelectorAll('#' + id + '-btns button').forEach(x => x.disabled = true);
+    fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok;
+  } else {
+    btn.className = 'choice-btn small wrong';
+    fb.className = 'feedback wrong'; fb.textContent = '❌ ' + q.hint;
+    setTimeout(() => { btn.className = 'choice-btn small'; }, 1200);
+  }
+}
+
+/* ---- じゅんばんに ならべる（共通） ---- */
+const ORDER_QS = {}, orderState = {};
+function renderOrder(hostId, q) {
+  ORDER_QS[q.id] = q; orderState[q.id] = []; TOTAL_Q++;
+  const shown = q.shuffle.map(k => [k, q.items[k]]);
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="order-col" id="' + q.id + '-row">' +
+    shown.map(([k, s]) => '<button class="order-btn" id="' + q.id + '-b' + k + '" onclick="orderPick(\'' + q.id + '\',' + k + ')">' + s + '</button>').join('') +
+    '</div><div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function orderPick(id, k) {
+  const q = ORDER_QS[id], seq = orderState[id];
+  if ((tracking[id] && tracking[id].correct) || seq.includes(k) || seq.length === q.items.length) return;
+  seq.push(k);
+  const b = document.getElementById(id + '-b' + k);
+  b.classList.add('picked'); b.insertAdjacentHTML('afterbegin', '<span class="badge-n">' + seq.length + '</span>');
+  if (seq.length < q.items.length) return;
+  const ok = seq.every((v, i) => v === i);
+  record(id, ok, { answer: seq.join(','), target: q.items.map((_, i) => i).join(',') });
+  const row = document.getElementById(id + '-row'), fb = document.getElementById(id + '-fb');
+  if (ok) { row.classList.add('correct'); fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok; }
+  else {
+    row.classList.add('wrong'); fb.className = 'feedback wrong'; fb.textContent = '❌ ' + q.hint;
+    setTimeout(() => {
+      orderState[id] = []; row.classList.remove('wrong');
+      q.items.forEach((s, j) => { const x = document.getElementById(id + '-b' + j); x.className = 'order-btn'; x.innerHTML = s; });
+      fb.textContent = '';
+    }, 2000);
+  }
+}
+
+function sendToSheet() {
+  if (submitted) return;
+  submitted = true;
+  const answers = {};
+  for (const [id, t] of Object.entries(tracking)) {
+    answers[id] = {
+      answer: t.answer, target: t.target, attempts: t.attempts,
+      result: t.result, wrong_answers: t.wrong_answers
+    };
+  }
+  fetch(GAS_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      lesson: LESSON_ID,
+      timestamp: new Date().toISOString(),
+      answers: answers
+    })
+  }).catch(() => {});
+}
+
+/* ---- 数を 入れる問題（共通） ---- */
+const INPUT_QS = {};
+function parseDec(raw) {
+  let s = raw.trim()
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[,，．、]/g, '.')
+    .replace(/[^0-9.]/g, '');
+  return /^\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
+}
+function renderInput(hostId, q) {
+  INPUT_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + fx(q.text) + '</div>' +
+    '<div class="answer-row"><input id="' + q.id + '" inputmode="decimal" autocomplete="off">' +
+    (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') +
+    '<button class="check-btn" onclick="inputCheck(\'' + q.id + '\')">こたえる</button></div>' +
+    '<div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function inputCheck(id) {
+  const q = INPUT_QS[id], input = document.getElementById(id), fb = document.getElementById(id + '-fb');
+  if (!input.value.trim()) return;
+  const got = parseDec(input.value);
+  if (got === null) { fb.className = 'feedback wrong'; fb.textContent = '数で 書いてね。'; return; }
+  const ok = Math.abs(got - q.answer) < 1e-9;
+  record(id, ok, { answer: got, target: q.answer });
+  if (ok) { input.className = 'correct'; input.disabled = true; fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok; }
+  else {
+    input.className = 'wrong'; fb.className = 'feedback wrong';
+    fb.textContent = '❌ ' + got + ' じゃない。' + ((q.traps && q.traps[String(got)]) || q.hint);
+    setTimeout(() => { input.value = ''; input.className = ''; }, 1600);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
+});
+
+/* ---- 分数を 入れる問題 ----
+   q.answer: [分子, 分母]（仮分数で OK）
+   q.mode: 'simplest' 約分しきった形だけ正解（ふつう） / 'equiv' 同じ大きさなら正解 / 'exact' その形だけ */
+const FRAC_QS = {};
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+function toInt(raw) {
+  const s = raw.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\s/g, '');
+  if (s === '') return null;
+  return /^\d+$/.test(s) ? parseInt(s, 10) : NaN;
+}
+function fracText(n, d) { return d === 1 ? String(n) : n + '/' + d; }
+function renderFrac(hostId, q) {
+  FRAC_QS[q.id] = q; TOTAL_Q++;
+  const att = ' data-frac="' + q.id + '" inputmode="numeric" autocomplete="off"';
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + fx(q.text) + '</div>' +
+    '<div class="answer-row frac-row">' +
+    (q.pre ? '<span class="frac-pre">' + fx(q.pre) + '</span>' : '') +
+    '<input class="f-whole" id="' + q.id + '-w"' + att + ' placeholder="整数">' +
+    '<span class="frac-in"><input id="' + q.id + '-n"' + att + ' placeholder="分子"><span class="frac-bar"></span>' +
+    '<input id="' + q.id + '-d"' + att + ' placeholder="分母"></span>' +
+    (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') +
+    '<button class="check-btn" onclick="fracCheck(\'' + q.id + '\')">こたえる</button></div>' +
+    '<div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function fracCheck(id) {
+  const q = FRAC_QS[id];
+  if (tracking[id] && tracking[id].correct) return;
+  const els = ['w', 'n', 'd'].map(k => document.getElementById(id + '-' + k));
+  const fb = document.getElementById(id + '-fb');
+  const say = (cls, msg) => { fb.className = 'feedback ' + cls; fb.textContent = msg; };
+  let [w, n, d] = els.map(e => toInt(e.value));
+  if (w === null && n === null && d === null) return;
+  if ([w, n, d].some(v => Number.isNaN(v))) { say('wrong', '数で 書いてね。'); return; }
+  if (w === null && n !== null && d === null) { w = n; n = null; }   // 分子の ますに 整数だけ 書いた とき
+  if (n !== null && d === null) { say('wrong', '分母も 書いてね。'); return; }
+  if (n === null && d !== null) { say('wrong', '分子も 書いてね。'); return; }
+  if (d === 0) { say('wrong', '分母に 0 は 入らないよ。'); return; }
+  const whole = w || 0;
+  const num = n === null ? whole : whole * d + n, den = n === null ? 1 : d;
+  const shown = n === null ? String(whole) : (w ? w + ' ' + n + '/' + d : n + '/' + d);
+  const [an, ad] = q.answer, mode = q.mode || 'simplest';
+  const same = num * ad === an * den;
+  if (same && mode === 'simplest' && n !== null && n > 0) {
+    const g = gcd(n, d);
+    if (g > 1) { say('almost', '👍 あってる！ でも まだ 約分 できる（分子と 分母を ÷' + g + '）。'); return; }
+    if (w && n >= d) { say('almost', '👍 あってる！ でも 帯分数 なら、分子は 分母より 小さく する。'); return; }
+  }
+  const ok = mode === 'exact' ? (num === an && den === ad) : same;
+  const g0 = gcd(an, ad);
+  record(id, ok, { answer: shown, target: q.target || fracText(an / g0, ad / g0) });
+  if (ok) {
+    els.forEach(e => { e.className = (e.classList.contains('f-whole') ? 'f-whole ' : '') + 'correct'; e.disabled = true; });
+    say('correct', '⭕ 正解！ ' + q.ok);
+  } else {
+    els.forEach(e => e.classList.add('wrong'));
+    const trap = q.traps && (q.traps[shown] || q.traps[num + '/' + den] || (den === 1 && q.traps[String(num)]));
+    say('wrong', '❌ ' + shown + ' じゃない。' + (trap || q.hint));
+    setTimeout(() => { els.forEach(e => { e.value = ''; e.classList.remove('wrong'); }); }, 1600);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.frac) fracCheck(e.target.dataset.frac);
+});
+
+const col = (host) => document.querySelectorAll('#' + host + ' .choice-row').forEach(r => r.classList.add('col'));
+const fmt = (x) => String(Math.round(x * 100) / 100);
+function makeBtns(hostId, items, onPick, def) {
+  const host = document.getElementById(hostId);
+  def = def || 0;
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.className = 'act-btn'; b.innerHTML = fx(it.label);
+    b.onclick = () => { host.querySelectorAll('.act-btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(it); };
+    host.appendChild(b);
+    if (i === def) { b.classList.add('on'); onPick(it); }
+  });
+}
+function mixedHtml(num, den) {
+  const q = Math.floor(num / den), r = num % den;
+  if (num < den) return F(num, den);
+  return r === 0 ? String(q) : q + ' と ' + F(r, den);
+}
+function svgFr(x, y, n, d, size, color) {
+  const w = size * 0.55 * Math.max(String(n).length, String(d).length) + 4;
+  return '<text x="' + x + '" y="' + (y - 4) + '" text-anchor="middle" font-size="' + size + '" font-weight="900" fill="' + color + '">' + n + '</text>' +
+    '<line x1="' + (x - w) + '" y1="' + y + '" x2="' + (x + w) + '" y2="' + y + '" stroke="' + color + '" stroke-width="2"/>' +
+    '<text x="' + x + '" y="' + (y + size) + '" text-anchor="middle" font-size="' + size + '" font-weight="900" fill="' + color + '">' + d + '</text>';
+}
+
+/* ============ 1. 分数 × 整数 ============ */
+const COLS = ['#f5b041', '#5dade2', '#58d68d', '#af7ac5', '#ec7063'];
+const rep = { n: 2, d: 5, k: 3 };
+function drawRepeat() {
+  const { n, d, k } = rep, pw = 40, x0 = 80, rowH = 36;
+  let s = '', y = 10;
+  for (let i = 0; i < k; i++) {
+    if (i > 0) s += '<text x="14" y="' + (y + 20) + '" font-size="18" font-weight="900" fill="#7f8c8d">＋</text>';
+    s += svgFr(48, y + 13, n, d, 12, '#2c3e50');
+    for (let j = 0; j < d; j++) {
+      s += '<rect x="' + (x0 + j * pw + 1) + '" y="' + y + '" width="' + (pw - 2) + '" height="26" rx="4" fill="' + (j < n ? COLS[i] : '#eef3f8') + '" stroke="#5d6d7e" stroke-width="1.2"/>';
+    }
+    s += '<text x="' + (x0 + d * pw + 12) + '" y="' + (y + 19) + '" font-size="13" font-weight="700" fill="#7f8c8d">' + (i + 1) + '回め</text>';
+    y += rowH;
+  }
+  s += '<text x="20" y="' + (y + 16) + '" font-size="14" font-weight="900" fill="#8e44ad">↓ ピースを あつめて ならべ直す（1つの わく ＝ 1）</text>';
+  y += 28;
+  const total = n * k, wholes = Math.max(1, Math.ceil(total / d)), gap = 12, x1 = 20;
+  const pw2 = Math.min(40, (580 - (wholes - 1) * gap) / (wholes * d));
+  for (let w = 0; w < wholes; w++) {
+    const bx = x1 + w * (d * pw2 + gap);
+    for (let j = 0; j < d; j++) {
+      const p = w * d + j;
+      s += '<rect x="' + (bx + j * pw2 + 1) + '" y="' + y + '" width="' + (pw2 - 2) + '" height="30" rx="4" fill="' + (p < total ? COLS[Math.floor(p / n)] : '#eef3f8') + '" stroke="#5d6d7e" stroke-width="1.2"/>';
+    }
+    s += '<rect x="' + (bx - 1) + '" y="' + (y - 3) + '" width="' + (d * pw2 + 2) + '" height="36" rx="6" fill="none" stroke="#2c3e50" stroke-width="2.5"/>';
+    const inW = Math.min(d, total - w * d);
+    s += '<text x="' + (bx + d * pw2 / 2) + '" y="' + (y + 54) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + (inW === d ? '#27ae60' : '#2c3e50') + '">' + (inW === d ? '1（いっぱい）' : inW + '/' + d) + '</text>';
+  }
+  y += 64;
+  const svg = document.getElementById('r-svg');
+  svg.setAttribute('viewBox', '0 0 620 ' + y);
+  svg.innerHTML = s;
+  const nk = n * k;
+  document.getElementById('r-label').innerHTML = F(n, d) + ' × ' + k + ' ＝ ' + F(n + '×' + k, d) + ' ＝ ' + F(nk, d) +
+    (nk >= d ? ' ＝ ' + mixedHtml(nk, d) : '') + '<br><span style="font-size:14px;color:#7f8c8d">ピースの 大きさ（分母 ' + d + '）は ずっと 同じ。ふえたのは ピースの 数。</span>';
+}
+makeBtns('r-base', [{ label: '[2/5]', n: 2, d: 5 }, { label: '[3/4]', n: 3, d: 4 }, { label: '[1/3]', n: 1, d: 3 }], it => { rep.n = it.n; rep.d = it.d; drawRepeat(); });
+makeBtns('r-k', [1, 2, 3, 4, 5].map(k => ({ label: '× ' + k, k })), it => { rep.k = it.k; drawRepeat(); }, 2);
+
+renderFrac('k-try', { id: 'k_1_7x3', text: '[1/7] が 3こ。', pre: '[1/7] × 3 ＝', answer: [3, 7],
+  ok: '1/7 が 3こ で 3/7。ピースの 大きさ（7分の1）は かわらない ので、分母は 7 の まま。',
+  hint: '1/7 ＋ 1/7 ＋ 1/7 と 同じ。7分の1 の ピースが 何こ？',
+  traps: { '3/21': '分母にも × 3 した。ピースの 大きさは かわらない ので 分母は 7 の まま。', '1/21': '分母に だけ かけた。かけるのは 分子（ピースの 数）。' } });
+renderChoice('k-try', { id: 'k_2_7x3', text: '[2/7] × 3 の 答えは どれ？', options: ['[6/21]', '[6/7]', '[2/21]'], answer: 1,
+  ok: '2/7 が 3こ。ピースは 2 × 3 ＝ 6こ、大きさは 7分の1 の まま で 6/7。6/21 は 約分すると 2/7 に もどって しまう（ぜんぜん ふえて ない）。',
+  hint: '2/7 ＋ 2/7 ＋ 2/7 を して みよう。たし算で 分母は かわる？' });
+
+renderFrac('k-list', { id: 'k_2_9x4', text: '[2/9] × 4 は？', pre: '[2/9] × 4 ＝', answer: [8, 9],
+  ok: '2/9 が 4こ。ピースは 2 × 4 ＝ 8こ。分母（9）は そのまま で 8/9。',
+  hint: '分子（2）だけに 4 を かける。分母は ピースの 大きさ だから そのまま。',
+  traps: { '8/36': '分母にも × 4 した。8/36 は 約分すると 2/9 で、ふえて いない。分母は そのまま。', '6/9': '2 ＋ 4 に なってる。2/9 が 4こ だから 2 × 4。', '2/36': '分母に だけ かけた。かけるのは 分子。' } });
+renderFrac('k-list', { id: 'k_2_5x3', text: '[2/5] × 3 は？（帯分数 でも 仮分数 でも いい）', pre: '[2/5] × 3 ＝', answer: [6, 5],
+  ok: '2/5 が 3こ で 6/5。5/5 が 1 だから、6/5 ＝ 1 と 1/5。上の 図の「あつめて ならべ直す」と 同じ。',
+  hint: '上の 図で [2/5] と × 3 を えらんで みよう。ピースは 何こ？',
+  traps: { '6/15': '分母にも × 3 した。6/15 は 2/5 と 同じ 大きさ（ふえて いない）。分母は 5 の まま。', '5/5': '2 ＋ 3 に なってる。2/5 が 3こ だから 2 × 3。' } });
+renderFrac('k-list', { id: 'k_3_4x4', text: 'ピザを 1人 [3/4] まい ずつ、4人で 食べた。ぜんぶで 何まい？（[3/4] × 4）', pre: '[3/4] × 4 ＝', answer: [3, 1], unit: 'まい',
+  ok: '3/4 が 4こ で 12/4。4/4 が 1まい だから、12/4 ＝ 3まい。ちょうど 整数に なった。',
+  hint: '分子だけ × 4。そのあと 4/4 ＝ 1 を 使って 整数に できるか 見よう。',
+  traps: { '12/16': '分母にも × 4 した。12/16 は 3/4 と 同じ 大きさ。4人で 食べたのに 1人ぶん？', '7/4': '3 ＋ 4 に なってる。3/4 が 4こ だから 3 × 4。', '4': '3/4 × 4 は 12/4。4/4 が 1 なので 12/4 は いくつ？' } });
+
+/* ============ 2. 整数の 何分の いくつ ============ */
+const grp = { T: 12, u: 'こ', n: 2, d: 3 };
+function drawGroups() {
+  const { T, u, n, d } = grp, m = T / d;
+  const cols = m <= 2 ? m : m <= 4 ? 2 : m <= 9 ? 3 : 4, rows = Math.ceil(m / cols);
+  const gw = 600 / d, H = 150, boxH = H - 40;
+  let s = '';
+  for (let g = 0; g < d; g++) {
+    const lit = g < n, bx = 10 + g * gw;
+    s += '<rect x="' + (bx + 3) + '" y="8" width="' + (gw - 6) + '" height="' + boxH + '" rx="10" fill="' + (lit ? '#fff3e0' : '#f8f9fa') + '" stroke="' + (lit ? '#e67e22' : '#d5dbe1') + '" stroke-width="2.5"/>';
+    const sp = Math.min(28, (gw - 20) / cols), r = Math.min(10, sp / 2 - 2);
+    const ox = bx + gw / 2 - cols * sp / 2 + sp / 2, oy = 8 + boxH / 2 - rows * sp / 2 + sp / 2;
+    for (let i = 0; i < m; i++) {
+      const cx = ox + (i % cols) * sp, cy = oy + Math.floor(i / cols) * sp;
+      if (u === '€') {
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (lit ? '#f4d03f' : '#e5e8e8') + '" stroke="' + (lit ? '#b7950b' : '#bfc9ca') + '" stroke-width="1.5"/>' +
+          '<text x="' + cx + '" y="' + (cy + r * 0.4) + '" text-anchor="middle" font-size="' + (r * 1.1) + '" font-weight="900" fill="' + (lit ? '#7d6608' : '#aab7b8') + '">€</text>';
+      } else {
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (lit ? '#e74c3c' : '#e5e8e8') + '" stroke="' + (lit ? '#922b21' : '#bfc9ca') + '" stroke-width="1.5"/>';
+      }
+    }
+    s += '<text x="' + (bx + gw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + (lit ? '#e67e22' : '#95a5a6') + '">' + (lit ? '✔ ' : '') + m + u + '</text>';
+  }
+  document.getElementById('g-svg').innerHTML = s;
+  document.getElementById('g-label').innerHTML = T + u + ' の ' + F(n, d) + '<br>' +
+    T + ' ÷ ' + d + ' ＝ ' + m + u + '（1グループ）' + (n > 1 ? ' → ' + n + 'グループ ぶん：' + m + ' × ' + n + ' ＝ ' + (m * n) + u : '');
+}
+makeBtns('g-total', [{ label: '12こ', T: 12, u: 'こ' }, { label: '24€', T: 24, u: '€' }], it => { grp.T = it.T; grp.u = it.u; drawGroups(); });
+makeBtns('g-frac', [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [5, 6]].map(([n, d]) => ({ label: '[' + n + '/' + d + ']', n, d })), it => { grp.n = it.n; grp.d = it.d; drawGroups(); }, 2);
+
+renderInput('n-try', { id: 'n_12_1_3', text: 'あめが 12こ。その [1/3] は 何こ？', answer: 4, unit: 'こ',
+  ok: '12こを 3つの グループに 分けると、1グループ 4こ。12 ÷ 3 ＝ 4。',
+  hint: '上の 図で「12こ」と [1/3] を えらんで みよう。3つに 分けた 1つ。',
+  traps: { '36': '12 × 3 に なってる。1/3 は 3つに 分けた 1つ だから ÷3。', '9': '12 − 3 に なってる。3つの グループに 分けよう。' } });
+
+renderInput('n-list', { id: 'n_12_2_3', text: 'あめが 12こ。その [2/3] は 何こ？', answer: 8, unit: 'こ',
+  ok: '1グループ（1/3）が 12 ÷ 3 ＝ 4こ。その 2つ ぶんで 4 × 2 ＝ 8こ。12 より 小さい ので OK。',
+  hint: 'まず 分母（3）で わって 1グループ。それが 何グループ ぶん？',
+  traps: { '4': 'それは 1/3（1グループ）。2/3 は その 2つ ぶん。', '18': '12 ÷ 2 × 3 に なってる。分母（3）で わって、分子（2）を かける。12 より 大きく なったら おかしい。', '6': '12 ÷ 2 に なってる。2/3 は 半分 じゃない。' } });
+renderInput('n-list', { id: 'n_30_1_5', text: 'クラス 30人 の [1/5] が メガネ を かけて いる。何人？', answer: 6, unit: '人',
+  ok: '30人を 5つの グループに 分けて 1つ。30 ÷ 5 ＝ 6人。',
+  hint: '1/5 は 5つに 分けた 1つ。30 ÷ 5。',
+  traps: { '150': '30 × 5 に なってる。1/5 は 5つに 分けた 1つ だから ÷5。', '25': '30 − 5 に なってる。5つの グループに 分けよう。' } });
+renderInput('n-list', { id: 'n_24_3_4', text: 'おこづかい 24€ の [3/4] を 使った。何€ 使った？', answer: 18, unit: '€',
+  ok: '1/4 が 24 ÷ 4 ＝ 6€。3/4 は その 3つ ぶんで 6 × 3 ＝ 18€。（25% が 6€、75% が 18€ とも 言える）',
+  hint: 'まず 1/4（24 ÷ 4）。それが 3つ ぶん。上の 図で「24€」と [3/4] を えらんで みよう。',
+  traps: { '6': 'それは 1/4（1グループ）。3/4 は その 3つ ぶん。', '8': '24 ÷ 3 に なってる。分母は 4。4つに 分けよう。', '32': '24 ÷ 3 × 4 に なってる。分母（4）で わって、分子（3）を かける。', '72': '24 × 3 で とまってる。そのあと ÷4 も する。' } });
+renderInput('n-list', { id: 'n_100_2_5', text: '1m（100cm）の リボン の [2/5] は 何cm？', answer: 40, unit: 'cm',
+  ok: '1/5 が 100 ÷ 5 ＝ 20cm。2/5 は その 2つ ぶんで 40cm。',
+  hint: '100cm を 5つに 分けて 1つ ぶんは？ それが 2つ。',
+  traps: { '20': 'それは 1/5。2/5 は その 2つ ぶん。', '250': '100 ÷ 2 × 5 に なってる。分母（5）で わって、分子（2）を かける。', '0.4': 'm じゃなくて cm で 答えよう。100cm の 2/5。' } });
+
+/* ============ 3. 面積で 見る ============ */
+const area = { a: 1, b: 2, c: 1, d: 3, step: 1 };
+function drawArea() {
+  const { a, b, c, d, step } = area, S = 260, x0 = 80, y0 = 56;
+  const cw = S / b, rh = S / d;
+  let s = '<rect x="' + x0 + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="#fdfefe"/>';
+  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (cw * a) + '" height="' + S + '" fill="#fad7a0"/>';
+  if (step >= 2) s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + S + '" height="' + (rh * c) + '" fill="#85c1e9" opacity="0.55"/>';
+  if (step >= 3) s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (cw * a) + '" height="' + (rh * c) + '" fill="#2ecc71"/>';
+  for (let i = 1; i < b; i++) s += '<line x1="' + (x0 + i * cw) + '" y1="' + y0 + '" x2="' + (x0 + i * cw) + '" y2="' + (y0 + S) + '" stroke="#2c3e50" stroke-width="1.6"/>';
+  if (step >= 2) for (let j = 1; j < d; j++) s += '<line x1="' + x0 + '" y1="' + (y0 + j * rh) + '" x2="' + (x0 + S) + '" y2="' + (y0 + j * rh) + '" stroke="#2c3e50" stroke-width="1.6" stroke-dasharray="' + (step >= 3 ? '0' : '6 4') + '"/>';
+  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + S + '" height="' + S + '" fill="none" stroke="#2c3e50" stroke-width="3"/>';
+  // 上の ラベル（オレンジ）
+  s += '<line x1="' + x0 + '" y1="' + (y0 - 8) + '" x2="' + (x0 + cw * a) + '" y2="' + (y0 - 8) + '" stroke="#e67e22" stroke-width="3"/>';
+  s += svgFr(x0 + cw * a / 2, y0 - 30, a, b, 14, '#e67e22');
+  // 左の ラベル（青）
+  if (step >= 2) {
+    s += '<line x1="' + (x0 - 8) + '" y1="' + y0 + '" x2="' + (x0 - 8) + '" y2="' + (y0 + rh * c) + '" stroke="#2471a3" stroke-width="3"/>';
+    s += svgFr(x0 - 32, y0 + rh * c / 2, c, d, 14, '#2471a3');
+  }
+  if (step >= 3) {
+    for (let i = 0; i < a; i++) for (let j = 0; j < c; j++) {
+      s += '<text x="' + (x0 + (i + 0.5) * cw) + '" y="' + (y0 + (j + 0.5) * rh + 6) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">' + (j * a + i + 1) + '</text>';
+    }
+  }
+  s += '<text x="' + (x0 + S / 2) + '" y="' + (y0 + S + 22) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#7f8c8d">よこ 1m</text>';
+  s += '<text x="' + (x0 + S + 10) + '" y="' + (y0 + S / 2) + '" font-size="13" font-weight="700" fill="#7f8c8d">たて 1m</text>';
+  document.getElementById('a-svg').innerHTML = s;
+  let h;
+  if (step === 1) h = 'たてに ' + b + 'こ に 切って ' + a + 'こ ぬる → 板の ' + F(a, b);
+  else if (step === 2) h = 'こんどは よこに ' + d + 'こ に 切って ' + c + 'こ ぶん（青）<br>「' + F(a, b) + ' の ' + F(c, d) + '」は どこ？';
+  else {
+    const g = gcd(a * c, b * d);
+    h = '緑 ＝ ' + a + ' × ' + c + ' ＝ ' + (a * c) + 'こ。板 ぜんぶ ＝ ' + b + ' × ' + d + ' ＝ ' + (b * d) + 'こ<br>' +
+      F(a, b) + ' × ' + F(c, d) + ' ＝ ' + F(a * c, b * d) + (g > 1 ? ' ＝ ' + F(a * c / g, b * d / g) : '');
+  }
+  document.getElementById('a-label').innerHTML = h;
+}
+makeBtns('a-preset', [[1, 2, 1, 3], [2, 3, 3, 4], [3, 4, 1, 2], [2, 5, 2, 3], [1, 3, 1, 3]].map(([a, b, c, d]) => ({ label: '[' + a + '/' + b + '] × [' + c + '/' + d + ']', a, b, c, d })),
+  it => { Object.assign(area, { a: it.a, b: it.b, c: it.c, d: it.d }); drawArea(); });
+makeBtns('a-step', [{ label: '① たて', s: 1 }, { label: '② よこ', s: 2 }, { label: '③ 重なり', s: 3 }], it => { area.step = it.s; drawArea(); });
+
+renderFrac('a-try', { id: 'a_1_2_1_3', text: '「[1/2] の [1/3]」は 板 ぜんぶ の 何分の何？（図で [1/2] × [1/3] を えらんで ③まで 見よう）', pre: '[1/2] × [1/3] ＝', answer: [1, 6],
+  ok: '板は 2 × 3 ＝ 6こ に 分かれて、緑（重なり）は 1こ。だから 1/6。半分の さらに 3分の1 だから、とても 小さく なる。',
+  hint: '図の ③ で、板が 何こに 分かれたか（分母）と、緑が 何こか（分子）を 数えよう。',
+  traps: { '2/5': '上と下を たした。図で 数えよう：板は 2 × 3 ＝ 6こ に 分かれて、緑は 1こ。', '1/5': '分母を たした（2 ＋ 3）。板は 2 × 3 ＝ 6こ に 分かれる。', '2/6': '2/6 は 1/3。緑は 1こ だけ。', '5/6': '1/2 ＋ 1/3 を した（たし算）。ここは「の」＝ かけ算。' } });
+renderFrac('a-try', { id: 'a_2_3_3_4', text: '図で [2/3] × [3/4] を えらんで ③まで 進めよう。緑は 板 ぜんぶ の 何分の何？', pre: '[2/3] × [3/4] ＝', answer: [1, 2], mode: 'equiv',
+  ok: '板は 3 × 4 ＝ 12こ に 分かれて、緑は 2 × 3 ＝ 6こ。6/12。約分すると 1/2 ＝ 板の ちょうど 半分。',
+  hint: '③ に して、緑の 数（分子）と、板が 何こに 分かれたか（分母）を 数えよう。',
+  traps: { '5/7': '上と下を たした。図の 緑を 数えよう。', '6/7': '分母を たした（3 ＋ 4）。板は 3 × 4 ＝ 12こ に 分かれた。', '17/12': '2/3 ＋ 3/4 を した（たし算）。ここは「の」＝ かけ算。', '5/12': '緑は 2 × 3 ＝ 6こ。もう1回 数えて みよう。' } });
+
+/* ============ 4. 計算の ルール ============ */
+renderFrac('r-list', { id: 'r_2_3_4_5', text: '[2/3] × [4/5] は？', pre: '[2/3] × [4/5] ＝', answer: [8, 15],
+  ok: '上 2 × 4 ＝ 8、下 3 × 5 ＝ 15 で 8/15。8 と 15 は 同じ 数で われない ので これで 完成。',
+  hint: '上（分子）どうし、下（分母）どうし を かける。',
+  traps: { '6/8': '上は 上で、下は 下で「たした」。かけ算 だから × する。', '120/15': '通分 してから 分母を そのまま に した。かけ算 は 通分 いらない。分母も かける。', '10/12': 'ななめに かけた（2 × 5 と 3 × 4）。上は 上どうし、下は 下どうし。', '12/10': 'ななめに かけた。上は 上どうし、下は 下どうし。' } });
+renderFrac('r-list', { id: 'r_1_4_3_5', text: '[1/4] × [3/5] は？', pre: '[1/4] × [3/5] ＝', answer: [3, 20],
+  ok: '上 1 × 3 ＝ 3、下 4 × 5 ＝ 20 で 3/20。',
+  hint: '上どうし、下どうし を かける。',
+  traps: { '4/9': '上と下を たした。かけ算 だから ×。', '5/12': 'ななめに かけた（1 × 5 と 4 × 3）。上どうし、下どうし。', '3/9': '分母を たした（4 ＋ 5）。分母も かける。' } });
+renderFrac('r-list', { id: 'r_5_6_3_7', text: '[5/6] × [3/7] は？（約分 できたら 約分）', pre: '[5/6] × [3/7] ＝', answer: [5, 14],
+  ok: '5 × 3 ＝ 15、6 × 7 ＝ 42 で 15/42。15 と 42 は どちらも 3 で われる → 5/14。',
+  hint: '上どうし、下どうし を かけて、さいごに 約分。3 で われないか 見よう。',
+  traps: { '8/13': '上と下を たした。かけ算 だから ×。', '15/13': '分母を たした（6 ＋ 7）。分母も かける。' } });
+renderFrac('r-list', { id: 'r_3_4_2_9', text: '[3/4] × [2/9] は？（約分 できたら 約分）', pre: '[3/4] × [2/9] ＝', answer: [1, 6],
+  ok: '3 × 2 ＝ 6、4 × 9 ＝ 36 で 6/36。6 で わって 1/6。（÷2 → 3/18 → ÷3 → 1/6 と 何回かに 分けても いい）',
+  hint: 'かけたら 6/36。6 と 36 を 同じ 数で わろう。',
+  traps: { '5/13': '上と下を たした。かけ算 だから ×。', '27/8': 'ななめに かけた（3 × 9 と 4 × 2）。上どうし、下どうし。' } });
+renderFrac('r-list', { id: 'r_3_8x4', text: '[3/8] × 4 は？（4 ＝ [4/1] と 考えて いい）', pre: '[3/8] × 4 ＝', answer: [3, 2],
+  ok: '3/8 × 4/1 ＝ 12/8。÷4 して 3/2 ＝ 1 と 1/2。',
+  hint: '4 ＝ 4/1。上どうし、下どうし。そのあと 約分。',
+  traps: { '12/32': '分母にも 4 を かけた。4 ＝ 4/1 だから 分母は 8 × 1。', '3/32': '分母に だけ かけた。4 ＝ 4/1 の 4 は 上（分子）。', '7/8': '3 ＋ 4 に なってる。3/8 が 4こ だから 3 × 4。' } });
+
+/* ============ 5. 先に 約分 ============ */
+renderFrac('y-list', { id: 'y_5_12_4_15', text: '[5/12] × [4/15] を、かける 前に 約分して 計算しよう。', pre: '[5/12] × [4/15] ＝', answer: [1, 9],
+  ok: '5 と 15 は ÷5 → 1 と 3。4 と 12 は ÷4 → 1 と 3。のこりは 上 1 × 1、下 3 × 3 で 1/9。そのまま だと 20/180 で ÷20 が いる。',
+  hint: '上の 5 と 下の 15、上の 4 と 下の 12 を 見て みよう。',
+  traps: { '9/27': '上と下を たした。かけ算 だから ×。' } });
+renderFrac('y-list', { id: 'y_9_10_5_6', text: '[9/10] × [5/6] は？', pre: '[9/10] × [5/6] ＝', answer: [3, 4],
+  ok: '9 と 6 は ÷3 → 3 と 2。5 と 10 は ÷5 → 1 と 2。上 3 × 1、下 2 × 2 で 3/4。そのまま だと 45/60 → ÷15。',
+  hint: '上の 9 と 下の 6、上の 5 と 下の 10 で わって みよう。',
+  traps: { '14/16': '上と下を たした。かけ算 だから ×。' } });
+renderFrac('y-list', { id: 'y_6_7_14_9', text: '[6/7] × [14/9] は？（答えは 1 を こえる）', pre: '[6/7] × [14/9] ＝', answer: [4, 3],
+  ok: '6 と 9 は ÷3 → 2 と 3。14 と 7 は ÷7 → 2 と 1。上 2 × 2、下 1 × 3 で 4/3 ＝ 1 と 1/3。',
+  hint: '上の 14 と 下の 7、上の 6 と 下の 9 で わって みよう。',
+  traps: { '20/16': '上と下を たした。かけ算 だから ×。' } });
+
+/* ============ 6. 大きく なる？ 小さく なる？ ============ */
+const XS = [[1, 4], [1, 2], [3, 4], [1, 1], [5, 4], [3, 2], [2, 1]];
+const bSlider = document.getElementById('b-x');
+function drawBig() {
+  const [p, q] = XS[+bSlider.value], v = 12 * p / q, U = 20, x0 = 110;
+  const xs = q === 1 ? String(p) : p + '/' + q;
+  const colr = v < 12 ? '#f5b041' : v > 12 ? '#58d68d' : '#85c1e9';
+  let s = '<text x="10" y="40" font-size="16" font-weight="900" fill="#2c3e50">12</text>' +
+    '<rect x="' + x0 + '" y="20" width="' + (12 * U) + '" height="30" rx="5" fill="#85c1e9" stroke="#2471a3" stroke-width="1.5"/>' +
+    '<text x="10" y="90" font-size="16" font-weight="900" fill="#2c3e50">12 × ' + xs + '</text>' +
+    '<rect x="' + x0 + '" y="70" width="' + (v * U) + '" height="30" rx="5" fill="' + colr + '" stroke="#5d6d7e" stroke-width="1.5"/>' +
+    '<text x="' + (x0 + v * U + 8) + '" y="91" font-size="16" font-weight="900" fill="#2c3e50">' + fmt(v) + '</text>' +
+    '<line x1="' + (x0 + 12 * U) + '" y1="10" x2="' + (x0 + 12 * U) + '" y2="112" stroke="#2471a3" stroke-width="2" stroke-dasharray="5 4"/>';
+  document.getElementById('b-svg').innerHTML = s;
+  const fr = q === 1 ? String(p) : F(p, q);
+  document.getElementById('b-label').innerHTML = '12 × ' + fr + ' ＝ ' + fmt(v) + '<br><span style="font-size:15px">' +
+    (v < 12 ? '12 より <span style="color:#e67e22">小さく</span> なった（' + fr + ' は 1 より 小さい）'
+      : v > 12 ? '12 より <span style="color:#27ae60">大きく</span> なった（' + fr + ' は 1 より 大きい）'
+      : '12 の まま（1 を かけた）') + '</span>';
+}
+bSlider.addEventListener('input', drawBig); drawBig();
+
+renderChoice('s-list', { id: 's_12x2_3', text: '12 × [2/3] の 答えは、12 より？', options: ['大きい', '小さい', '12 と 同じ'], answer: 1,
+  ok: '2/3 は 1 より 小さい（分子 2 ＜ 分母 3）。12 の 一部 だけ とる から 小さく なる（答えは 8）。',
+  hint: '2/3 は 1 より 大きい？ 小さい？ 上の スライダーで 3/4 の ときも 見て みよう。' });
+renderChoice('s-list', { id: 's_8x5_4', text: '8 × [5/4] の 答えは、8 より？', options: ['大きい', '小さい', '8 と 同じ'], answer: 0,
+  ok: '5/4 は 1 と 1/4 で、1 より 大きい（分子 5 ＞ 分母 4）。だから 8 より 大きく なる（答えは 10）。',
+  hint: '5/4 は 1 より 大きい？ 小さい？ 分子と 分母、どっちが 大きい？' });
+renderChoice('s-list', { id: 's_pick', text: '10 × □ の 答えが 10 より 大きく なる のは、どれを 入れた とき？', options: ['[1/2]', '[9/10]', '[3/2]'], answer: 2,
+  ok: '3/2 ＝ 1 と 1/2 で、1 より 大きい。10 × 3/2 ＝ 15。9/10 は 1 に 近い けど 1 より 小さい ので 9 に なる。',
+  hint: '1 より 大きい 分数を さがそう。分子の ほうが 大きいのは どれ？' });
+
+/* ============ 7. 文章題 ============ */
+renderFrac('w-list', { id: 'w_juice', text: 'ペットボトルに [3/4] L の ジュースが ある。その [2/3] を 飲んだ。飲んだ のは 何L？', answer: [1, 2], unit: 'L',
+  ok: '「3/4L の 2/3」→ 3/4 × 2/3 ＝ 6/12 ＝ 1/2 L。先に 約分（3 と 3、2 と 4）しても 1/2。',
+  hint: '「ジュース（3/4L）の 2/3」。「の」は かけ算。',
+  traps: { '5/7': '上と下を たした。かけ算 だから ×。', '1/12': '3/4 − 2/3 を した？「の」は かけ算。', '17/12': '3/4 ＋ 2/3 を した？「の」は かけ算。', '9/8': '3/4 ÷ 2/3 に なってる？「の」は かけ算。' } });
+renderFrac('w-list', { id: 'w_pao', text: '1こ [3/8] kg の パン（pão）を 4こ 買った。ぜんぶで 何kg？', answer: [3, 2], unit: 'kg',
+  ok: '3/8 が 4こ → 3/8 × 4 ＝ 12/8 ＝ 3/2 ＝ 1 と 1/2 kg。',
+  hint: '同じ 3/8 kg が 4こ。分数 × 整数。',
+  traps: { '12/32': '分母にも 4 を かけた。ピースの 大きさ（8分の1 kg）は そのまま。', '3/32': '÷4 した？ 4こ ぶん だから × 4。', '7/8': '3 ＋ 4 に なってる。3/8 が 4こ だから 3 × 4。' } });
+renderFrac('w-list', { id: 'w_niwa', text: '庭の [2/3] が しばふ。しばふ の [1/4] に 花を うえた。花は 庭 ぜんぶ の 何分の何？', answer: [1, 6],
+  ok: '「しばふ（2/3）の 1/4」→ 2/3 × 1/4 ＝ 2/12 ＝ 1/6。カード3の 板の 図と 同じ 考え方。',
+  hint: '「庭 ぜんぶ」で 見る。しばふ（2/3）の 1/4 → かけ算。',
+  traps: { '3/7': '上と下を たした。かけ算 だから ×。', '1/4': 'それは しばふ の 中での 割合。庭 ぜんぶ で 見ると、2/3 の 1/4。', '5/12': '2/3 − 1/4 を した？「の」は かけ算。', '11/12': '2/3 ＋ 1/4 を した？「の」は かけ算。' } });
+
+/* ---- 結果 ---- */
+function showResult() {
+  const box = document.getElementById('result-box');
+  box.style.display = 'block';
+  const firstCount = Object.values(tracking).filter(t => t.result === 'first').length;
+  document.getElementById('result-score').textContent = firstCount + ' / ' + TOTAL_Q + ' 一発クリア';
+  const msg = document.getElementById('result-msg');
+  if (firstCount === TOTAL_Q) msg.textContent = 'Perfeito! 💯 分数の かけ算、ぜんぶ 一発！';
+  else if (firstCount >= TOTAL_Q - 4) msg.textContent = 'Muito bom! 「上は 上、下は 下」と「の ＝ かけ算」が 使えてる。';
+  else msg.textContent = 'カード1の ピースの 図と、カード3の 板の 図を もう1回 動かして みよう。';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+<script src="game.js"></script>
+</body>
+</html>
