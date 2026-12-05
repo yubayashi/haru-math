@@ -221,7 +221,7 @@
     <div class="steps">
       <div>上と 下を <b>両方 わりきれる 数</b>を さがす（2, 3, 5 から ためすと 見つけやすい）</div>
       <div>上も 下も <b>同じ 数で わる</b></div>
-      <div>もう 両方を われる 数が ない まで くりかえす（<b>1回で 大きい 数で わっても、少しずつ でも いい</b>）</div>
+      <div>両方を われる 数が なくなる まで くりかえす（<b>1回で 大きい 数で わっても、少しずつ でも いい</b>）</div>
     </div>
     <div class="tip"><b>💡 九九の なかま</b>：<span data-f="6/9"></span> → 6 も 9 も <b>3の だん</b>に いる → ÷3 で <span data-f="2/3"></span>。</div>
     <div class="try-title">✏️ もんだい（いちばん かんたんな 形に しよう）</div>
@@ -447,7 +447,7 @@ function sendToSheet() {
   for (const [id, t] of Object.entries(tracking)) {
     answers[id] = {
       answer: t.answer, target: t.target, attempts: t.attempts,
-      result: t.result, wrong_answers: t.wrong_answers
+      result: t.result, wrong_answers: t.wrong_answers, almost: ALMOST[id] || []
     };
   }
   fetch(GAS_URL, {
@@ -480,9 +480,13 @@ function renderInput(hostId, q) {
     '<button class="check-btn" onclick="inputCheck(\'' + q.id + '\')">こたえる</button></div>' +
     '<div class="feedback" id="' + q.id + '-fb"></div></div>');
 }
+const LAST_IN = {}, IN_TIMER = {};
 function inputCheck(id) {
   const q = INPUT_QS[id], input = document.getElementById(id), fb = document.getElementById(id + '-fb');
-  if (!input.value.trim()) return;
+  if (!input.value.trim() || input.disabled) return;
+  if (input.classList.contains('wrong') && input.value === LAST_IN[id]) return;   // 同じ まちがいを 2回 記録しない
+  clearTimeout(IN_TIMER[id]);
+  if (/[\/÷×]/.test(input.value)) { fb.className = 'feedback wrong'; fb.textContent = '「/」や「÷」は 使わずに、数だけ 書いてね。'; return; }
   const got = parseDec(input.value);
   if (got === null) { fb.className = 'feedback wrong'; fb.textContent = '数で 書いてね。'; return; }
   const ok = Math.abs(got - q.answer) < 1e-9;
@@ -491,11 +495,12 @@ function inputCheck(id) {
   else {
     input.className = 'wrong'; fb.className = 'feedback wrong';
     fb.textContent = '❌ ' + got + ' じゃない。' + ((q.traps && q.traps[String(got)]) || q.hint);
-    setTimeout(() => { input.value = ''; input.className = ''; }, 1600);
+    LAST_IN[id] = input.value;
+    IN_TIMER[id] = setTimeout(() => { if (!input.disabled) { input.value = ''; input.className = ''; } }, 1600);
   }
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
 });
 
 /* ---- 分数を 入れる問題 ----
@@ -506,11 +511,13 @@ document.addEventListener('keydown', e => {
    q.given: { n?, d? } 最初から 入って いる 数（穴うめ）
    q.traps: { '分子/分母' or '整数 分子/分母': メッセージ } */
 const FRAC_QS = {};
+const ALMOST = {}, LAST_F = {}, F_TIMER = {};   // ALMOST: 約分前など「あってる けど」の 入力（記録には 数えない）
 function toInt(raw) {
   const s = String(raw).trim()
     .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-    .replace(/[^0-9]/g, '');
-  return s === '' ? null : parseInt(s, 10);
+    .replace(/\s/g, '');
+  if (s === '') return null;
+  return /^\d+$/.test(s) ? parseInt(s, 10) : NaN;   // 数字 以外が あれば NaN
 }
 function renderFrac(hostId, q) {
   FRAC_QS[q.id] = q; TOTAL_Q++;
@@ -532,11 +539,19 @@ function fracCheck(id) {
   if (tracking[id] && tracking[id].correct) return;
   const el = p => document.getElementById(id + '-' + p);
   const fb = document.getElementById(id + '-fb');
-  const w = q.whole ? (toInt(el('w').value) || 0) : 0;
-  const n = toInt(el('n').value), d = toInt(el('d').value);
+  const wRaw = q.whole ? toInt(el('w').value) : null;
+  let n = toInt(el('n').value), d = toInt(el('d').value);
+  if ([wRaw, n, d].some(v => Number.isNaN(v))) { fb.className = 'feedback wrong'; fb.textContent = '数（0〜9）だけで 書いてね。'; return; }
+  const w = wRaw || 0;
+  const intOnly = wRaw !== null && n === null && d === null;   // 整数の らんだけ 書いた
+  if (intOnly) { n = 0; d = 1; }
   if (n === null || d === null) { fb.className = 'feedback wrong'; fb.textContent = '分子（上）と 分母（下）の 両方を 書いてね。'; return; }
   if (d === 0) { fb.className = 'feedback wrong'; fb.textContent = '分母に 0 は 入らない（0こに 切る ことは できない）。'; return; }
-  const ans = (w ? w + ' ' : '') + n + '/' + d;
+  const ans = intOnly ? String(w) : (w ? w + ' ' : '') + n + '/' + d;
+  const ins0 = ['w', 'n', 'd'].map(el).filter(x => x && !x.classList.contains('given'));
+  if (ins0.some(x => x.classList.contains('wrong')) && ans === LAST_F[id]) return;   // 同じ まちがいを 2回 記録しない
+  clearTimeout(F_TIMER[id]);
+  const soft = msg => { (ALMOST[id] = ALMOST[id] || []).push(ans); fb.className = 'feedback soft'; fb.textContent = msg; };
   const T = q.ans, target = T.n + '/' + T.d;
   const same = (w * d + n) * T.d === T.n * d;
   let ok;
@@ -544,10 +559,10 @@ function fracCheck(id) {
   else if (same) {
     if (q.mode === 'simplest') {
       const g = gcd(n, d);
-      if (n > 0 && g > 1) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ でも まだ 約分 できる（' + n + ' と ' + d + ' は 両方 ' + g + ' で われる → ÷' + g + '）。'; return; }
-      if (w > 0 && n >= d) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ でも 分数の ところが 1 より 大きい。' + d + '/' + d + ' で 1 だから、整数に くり上げよう。'; return; }
+      if (n > 0 && g > 1) { soft('🟡 あってる！ でも まだ 約分 できる（' + n + ' と ' + d + ' は 両方 ' + g + ' で われる → ÷' + g + '）。'); return; }
+      if (w > 0 && n >= d && !intOnly) { soft('🟡 あってる！ でも 分数の ところが 1 より 大きい。' + d + '/' + d + ' で 1 だから、整数に くり上げよう。'); return; }
     }
-    if (q.mixed && w === 0 && n > d) { fb.className = 'feedback soft'; fb.textContent = '🟡 あってる！ 帯分数（整数と 分数）に すると？'; return; }
+    if (q.mixed && w === 0 && n > d) { soft('🟡 あってる！ 帯分数（整数と 分数）に すると？'); return; }
     ok = true;
   } else ok = false;
   record(id, ok, { answer: ans, target: target });
@@ -559,15 +574,19 @@ function fracCheck(id) {
     ins.forEach(x => x.classList.add('wrong'));
     fb.className = 'feedback wrong';
     fb.textContent = '❌ ' + ans + ' じゃない。' + ((q.traps && q.traps[ans]) || q.hint);
-    setTimeout(() => { ins.forEach(x => { if (!x.disabled) { x.value = ''; x.classList.remove('wrong'); } }); }, 1600);
+    LAST_F[id] = ans;
+    F_TIMER[id] = setTimeout(() => { ins.forEach(x => { if (!x.disabled) { x.value = ''; x.classList.remove('wrong'); } }); }, 1600);
   }
 }
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.q || !FRAC_QS[e.target.dataset.q]) return;
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || !e.target.dataset || !e.target.dataset.q || !FRAC_QS[e.target.dataset.q]) return;
   const id = e.target.dataset.q, part = e.target.id.slice(id.length + 1);
   const next = part === 'w' ? 'n' : part === 'n' ? 'd' : null;
   const nx = next && document.getElementById(id + '-' + next);
+  const nEl = document.getElementById(id + '-n'), dEl = document.getElementById(id + '-d');
+  if (part === 'w' && !nEl.value.trim() && !dEl.value.trim()) { fracCheck(id); return; }   // 整数だけ
   if (nx && !nx.disabled && !nx.value.trim()) { nx.focus(); return; }
+  if (part !== 'd' && !dEl.disabled && !dEl.value.trim()) { dEl.focus(); return; }
   fracCheck(id);
 });
 
@@ -605,7 +624,7 @@ function drawRows(svgId, rows, mark) {
       const x = (X0 + i * W / r.grid).toFixed(1);
       s += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + H) + '" stroke="#5d6d7e" stroke-width="1.2"/>';
     }
-    if (r.q && pos < 0.999) s += '<text x="' + (X0 + (pos + (1 - pos) / 2) * W).toFixed(1) + '" y="' + (y + H / 2 + 7) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#95a5a6">' + r.q + '</text>';
+    if (r.q) s += '<text x="' + (X0 + pos / 2 * W).toFixed(1) + '" y="' + (y + H / 2 + 7) + '" text-anchor="middle" font-size="22" font-weight="900" fill="#2c3e50" stroke="#fff" stroke-width="4" paint-order="stroke">' + r.q + '</text>';
     s += '<rect x="' + X0 + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="none" stroke="#2c3e50" stroke-width="2"/>';
     y += H + GAP;
   });
@@ -777,7 +796,7 @@ makeBtns('tb-pairs', [[1, 2, 1, 4], [1, 2, 1, 3], [1, 4, 1, 6], [2, 3, 1, 4]].ma
   it => { Object.assign(TB, { a1: it.a1, b1: it.b1, a2: it.a2, b2: it.b2, aligned: false }); tbRender(); });
 document.getElementById('tb-align').onclick = () => { TB.aligned = !TB.aligned; tbRender(); };
 
-renderInput('d-list', { id: 'cd_2_8', text: F(1, 2) + ' と ' + F(3, 8) + '。分母を いくつに そろえる？', answer: 8,
+renderInput('d-list', { id: 'cd_2_8', text: F(1, 2) + ' と ' + F(3, 8) + '。いちばん 小さい そろえ方は？（分母を いくつに する？）', answer: 8,
   ok: '8 は 2で われる（パターン1）。だから 8 に そろえる。1/2 ＝ 4/8。',
   hint: '大きい ほうの 分母 8 は、2で わりきれる？',
   traps: { '16': '2 × 8 ＝ 16 でも そろうけど、8 は 2で われるから 8 で いい。小さい ほうが らく。', '10': '分母を たしても そろわない。8 は 2で われる？' } });

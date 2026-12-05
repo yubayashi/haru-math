@@ -246,9 +246,9 @@
       <div>2つの 円が 交わった 点が、3つ目の 頂点</div>
     </div>
     <div class="fig-host"><svg class="fig-svg" id="cc" viewBox="0 0 420 262"></svg></div>
-    <div class="slider-row"><span class="nm">底辺</span><input type="range" id="cc-base" min="2" max="12" value="8"><span class="val" id="cc-base-v"></span></div>
-    <div class="slider-row"><span class="nm" style="color:#e67e22">左の 辺</span><input type="range" id="cc-a" min="1" max="8" value="3"><span class="val" id="cc-a-v"></span></div>
-    <div class="slider-row"><span class="nm" style="color:#8e44ad">右の 辺</span><input type="range" id="cc-b" min="1" max="8" value="4"><span class="val" id="cc-b-v"></span></div>
+    <div class="slider-row"><span class="nm">底辺</span><input type="range" id="cc-base" min="2" max="13" value="8"><span class="val" id="cc-base-v"></span></div>
+    <div class="slider-row"><span class="nm" style="color:#e67e22">左の 辺</span><input type="range" id="cc-a" min="1" max="13" value="3"><span class="val" id="cc-a-v"></span></div>
+    <div class="slider-row"><span class="nm" style="color:#8e44ad">右の 辺</span><input type="range" id="cc-b" min="1" max="13" value="4"><span class="val" id="cc-b-v"></span></div>
     <div class="state-label" id="cc-label"></div>
     <div class="callout-green">
       <b>三角形が できる 条件</b>（desigualdade triangular）<br>
@@ -499,7 +499,9 @@ function sendToSheet() {
 const INPUT_QS = {};
 function parseDec(raw) {
   let s = raw.trim()
-    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  if (/^[1-9]\d{0,2}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');   // 10,000 や 10.000（3けた区切り）
+  s = s
     .replace(/[,，．、]/g, '.')
     .replace(/[^0-9.]/g, '');
   return /^\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
@@ -515,9 +517,13 @@ function renderInput(hostId, q) {
     '<button class="check-btn" onclick="inputCheck(\'' + q.id + '\')">こたえる</button></div>' +
     '<div class="feedback" id="' + q.id + '-fb"></div></div>');
 }
+const LAST_IN = {}, IN_TIMER = {};
 function inputCheck(id) {
   const q = INPUT_QS[id], input = document.getElementById(id), fb = document.getElementById(id + '-fb');
-  if (!input.value.trim()) return;
+  if (!input.value.trim() || input.disabled) return;
+  if (input.classList.contains('wrong') && input.value === LAST_IN[id]) return;   // 同じ まちがいを 2回 記録しない
+  clearTimeout(IN_TIMER[id]);
+  if (/[\/÷×]/.test(input.value)) { fb.className = 'feedback wrong'; fb.textContent = '「/」や「÷」は 使わずに、数だけ 書いてね。'; return; }
   const got = parseDec(input.value);
   if (got === null) { fb.className = 'feedback wrong'; fb.textContent = '数で 書いてね。'; return; }
   const ok = Math.abs(got - q.answer) < 1e-9;
@@ -526,11 +532,12 @@ function inputCheck(id) {
   else {
     input.className = 'wrong'; fb.className = 'feedback wrong';
     fb.textContent = '❌ ' + got + ' じゃない。' + ((q.traps && q.traps[String(got)]) || q.hint);
-    setTimeout(() => { input.value = ''; input.className = ''; }, 1600);
+    LAST_IN[id] = input.value;
+    IN_TIMER[id] = setTimeout(() => { if (!input.disabled) { input.value = ''; input.className = ''; } }, 1600);
   }
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
 });
 
 function makeBtns(hostId, items, onPick) {
@@ -578,8 +585,10 @@ function bis(V, P, Q, d) {
   return [V[0] + b[0] / n * d, V[1] + b[1] / n * d];
 }
 function outside(p, q, G, d) {
-  const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], u = unitV(G, m);
-  return [m[0] + u[0] * d, m[1] + u[1] * d];
+  const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], u = unitV(p, q);
+  let n = [-u[1], u[0]];
+  if (n[0] * (G[0] - m[0]) + n[1] * (G[1] - m[1]) > 0) n = [-n[0], -n[1]];
+  return [m[0] + n[0] * d, m[1] + n[1] * d];
 }
 function ticks(p, q, n, c) {
   const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], u = unitV(p, q), nn = [-u[1], u[0]];
@@ -607,6 +616,14 @@ function protractor(V, dirDeg, r) {   // dirDeg: 0 ＝ 右向きに 当てる、
 /* ============ 1. 辺と 角（てっぺんを 動かす） ============ */
 const T1 = { A: [80, 232], B: [320, 232], C: [150, 70] };
 const PX1 = 40;   // 1cm ＝ 40
+function snapC() {   // 二等辺・正三角形の 近くでは ぴったりの 位置に すいつける（4 ＝ 0.1cm）
+  const { A, B } = T1, AB = dist(A, B), C = T1.C, SN = 4;
+  const dCA = Math.abs(dist(C, A) - AB), dCB = Math.abs(dist(C, B) - AB), dAB = Math.abs(dist(C, A) - dist(C, B));
+  if (dAB < SN && dCA < SN * 2) T1.C = [(A[0] + B[0]) / 2, A[1] - AB * Math.sqrt(3) / 2];
+  else if (dAB < SN) T1.C = [(A[0] + B[0]) / 2, C[1]];
+  else if (dCA < SN) { const u = unitV(A, C); T1.C = [A[0] + u[0] * AB, A[1] + u[1] * AB]; }
+  else if (dCB < SN) { const u = unitV(B, C); T1.C = [B[0] + u[0] * AB, B[1] + u[1] * AB]; }
+}
 function t1Render() {
   const { A, B, C } = T1;
   const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
@@ -614,20 +631,31 @@ function t1Render() {
     { n: 'BC', p: B, q: C, len: dist(B, C), opp: 'A' },
     { n: 'CA', p: C, q: A, len: dist(C, A), opp: 'B' },
     { n: 'AB', p: A, q: B, len: dist(A, B), opp: 'C' }];
-  const aA = Math.round(angleAt(A, B, C)), aB = Math.round(angleAt(B, C, A));
-  const ang = { A: aA, B: aB, C: 180 - aA - aB };
-  const lens = sides.map(s => s.len), mx = Math.max(...lens), mn = Math.min(...lens);
-  const colorOf = len => (mx - mn < 2) ? '#8e44ad' : (len > mx - 2 ? '#e74c3c' : (len < mn + 2 ? '#3498db' : '#95a5a6'));
+  sides.forEach(sd => { sd.l10 = Math.round(sd.len / PX1 * 10); });   // 表示（0.1cm）と 同じ 値で くらべる
+  const raw = { A: angleAt(A, B, C), B: angleAt(B, C, A), C: angleAt(C, A, B) };
+  const ang = {};
+  const eqKeys = sides.filter(x => sides.some(y => y !== x && y.l10 === x.l10)).map(x => x.opp);
+  if (eqKeys.length === 3) { ang.A = ang.B = ang.C = 60; }
+  else if (eqKeys.length === 2) {
+    const v = Math.round((raw[eqKeys[0]] + raw[eqKeys[1]]) / 2), o = ['A', 'B', 'C'].find(k => !eqKeys.includes(k));
+    ang[eqKeys[0]] = ang[eqKeys[1]] = v; ang[o] = 180 - 2 * v;
+  } else {
+    ['A', 'B', 'C'].forEach(k => { ang[k] = Math.round(raw[k]); });
+    const diff = 180 - ang.A - ang.B - ang.C;
+    if (diff) { const k = ['A', 'B', 'C'].sort((x, y) => (raw[y] - ang[y]) * diff - (raw[x] - ang[x]) * diff)[0]; ang[k] += diff; }
+  }
+  const ls = sides.map(x => x.l10), mx = Math.max(...ls), mn = Math.min(...ls);
+  const colorOf = l => (mx === mn) ? '#8e44ad' : (l === mx ? '#e74c3c' : (l === mn ? '#3498db' : '#95a5a6'));
   const V = { A, B, C }, other = { A: [B, C], B: [C, A], C: [A, B] };
   let s = poly([A, B, C], '#fdf6ec', 'none', 0);
   sides.forEach(sd => {
-    const c = colorOf(sd.len), v = V[sd.opp];
+    const c = colorOf(sd.l10), v = V[sd.opp];
     s += sector(v, other[sd.opp][0], other[sd.opp][1], 26, c);
   });
-  sides.forEach(sd => { s += seg(sd.p, sd.q, colorOf(sd.len), 5); });
+  sides.forEach(sd => { s += seg(sd.p, sd.q, colorOf(sd.l10), 5); });
   sides.forEach(sd => {
-    const o = outside(sd.p, sd.q, G, 18);
-    s += T(o[0], o[1], f1(sd.len / PX1) + 'cm', { fs: 14, c: colorOf(sd.len) });
+    const o = outside(sd.p, sd.q, G, 16);
+    s += T(o[0], o[1], (sd.l10 / 10).toFixed(1) + 'cm', { fs: 14, c: colorOf(sd.l10) });
   });
   ['A', 'B', 'C'].forEach(k => {
     const v = V[k], u = unitV(G, v);
@@ -639,11 +667,11 @@ function t1Render() {
   el('t1').innerHTML = s;
 
   let msg;
-  const sorted = sides.slice().sort((x, y) => y.len - x.len);
-  if (mx - mn < 2) msg = '3つの 辺が 同じ → 3つの 角も 同じ（60°）。正三角形！';
-  else if (sorted[0].len - sorted[1].len < 2) msg = '長い 辺 ' + sorted[0].n + '・' + sorted[1].n + ' が 同じ → 向かいの 角 ' + sorted[0].opp + '・' + sorted[1].opp + ' も 同じ（' + ang[sorted[0].opp] + '°）';
-  else if (sorted[1].len - sorted[2].len < 2) msg = '短い 辺 ' + sorted[1].n + '・' + sorted[2].n + ' が 同じ → 向かいの 角 ' + sorted[1].opp + '・' + sorted[2].opp + ' も 同じ（' + ang[sorted[1].opp] + '°）';
-  else msg = '🔴 いちばん 長い 辺 ' + sorted[0].n + '（' + f1(sorted[0].len / PX1) + 'cm）の 向かいに、いちばん 大きい 角 ' + sorted[0].opp + '（' + ang[sorted[0].opp] + '°）\n🔵 いちばん 短い 辺 ' + sorted[2].n + ' の 向かいに、いちばん 小さい 角 ' + sorted[2].opp + '（' + ang[sorted[2].opp] + '°）';
+  const sorted = sides.slice().sort((x, y) => y.l10 - x.l10);
+  if (mx === mn) msg = '3つの 辺が 同じ → 3つの 角も 同じ（60°）。正三角形！';
+  else if (sorted[0].l10 === sorted[1].l10) msg = '長い 辺 ' + sorted[0].n + '・' + sorted[1].n + ' が 同じ → 向かいの 角 ' + sorted[0].opp + '・' + sorted[1].opp + ' も 同じ（' + ang[sorted[0].opp] + '°）';
+  else if (sorted[1].l10 === sorted[2].l10) msg = '短い 辺 ' + sorted[1].n + '・' + sorted[2].n + ' が 同じ → 向かいの 角 ' + sorted[1].opp + '・' + sorted[2].opp + ' も 同じ（' + ang[sorted[1].opp] + '°）';
+  else msg = '🔴 いちばん 長い 辺 ' + sorted[0].n + '（' + (sorted[0].l10 / 10).toFixed(1) + 'cm）の 向かいに、いちばん 大きい 角 ' + sorted[0].opp + '（' + ang[sorted[0].opp] + '°）\n🔵 いちばん 短い 辺 ' + sorted[2].n + ' の 向かいに、いちばん 小さい 角 ' + sorted[2].opp + '（' + ang[sorted[2].opp] + '°）';
   el('t1-label').innerText = msg;
 }
 function svgPt(svg, e) {
@@ -653,7 +681,7 @@ function svgPt(svg, e) {
 }
 (function () {
   const s1 = el('t1'); let drag = false;
-  const move = e => { const [x, y] = svgPt(s1, e); T1.C = [Math.max(14, Math.min(386, x)), Math.max(16, Math.min(212, y))]; t1Render(); };
+  const move = e => { const [x, y] = svgPt(s1, e); T1.C = [Math.max(14, Math.min(386, x)), Math.max(16, Math.min(212, y))]; snapC(); t1Render(); };
   s1.addEventListener('pointerdown', e => { drag = true; s1.setPointerCapture(e.pointerId); move(e); });
   s1.addEventListener('pointermove', e => { if (drag) move(e); });
   s1.addEventListener('pointerup', () => { drag = false; });
@@ -694,9 +722,17 @@ renderChoice('a2-list', { id: 'sa_iso', text: '辺が 5cm・5cm・3cm の 三角
 /* ============ 2. コンパスで 見る ============ */
 const ccB = el('cc-base'), ccA = el('cc-a'), ccC = el('cc-b');
 function ccRender() {
-  const d = +ccB.value, a = +ccA.value, b = +ccC.value, k = 25, Y = 232;
+  const d = +ccB.value, a = +ccA.value, b = +ccC.value, Y = 232;
   el('cc-base-v').textContent = d + 'cm'; el('cc-a-v').textContent = a + 'cm'; el('cc-b-v').textContent = b + 'cm';
-  const L = [60, Y], R = [60 + d * k, Y];
+  // 図に ぜんぶ 入るように 大きさ（k）と 位置を 決める
+  const lo = Math.max(d, a, b), re = d + a + b - lo;
+  const px = lo < re ? (d * d + a * a - b * b) / (2 * d) : null, ph = lo < re ? Math.sqrt(Math.max(0, a * a - px * px)) : 0;
+  const tx = lo === re ? (b === lo && d !== lo ? -a : a) : null;
+  const xs = [0, d].concat(px !== null ? [px] : []).concat(tx !== null ? [tx] : []);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const k = Math.min(25, 360 / Math.max(0.001, maxX - minX), ph > 0 ? 196 / ph : 25);
+  const X0 = 210 - (minX + maxX) / 2 * k;
+  const L = [X0, Y], R = [X0 + d * k, Y];
   let s = '<circle cx="' + L[0] + '" cy="' + Y + '" r="' + a * k + '" fill="rgba(230,126,34,0.07)" stroke="#e67e22" stroke-width="2" stroke-dasharray="6 5"/>';
   s += '<circle cx="' + R[0] + '" cy="' + Y + '" r="' + b * k + '" fill="rgba(142,68,173,0.07)" stroke="#8e44ad" stroke-width="2" stroke-dasharray="6 5"/>';
   s += seg(L, R, '#2c3e50', 5) + dot(L, 5) + dot(R, 5);
@@ -712,9 +748,7 @@ function ccRender() {
     msg = '⭕ できる！ いちばん 長い ' + longest + 'cm ＜ のこりの 和 ' + rest + 'cm。\n2つの 円が 交わった 点が、3つ目の 頂点。';
   } else if (longest === rest) {
     let P;
-    if (d === longest) P = [L[0] + a * k, Y];
-    else if (a === longest) P = [L[0] + a * k, Y];
-    else P = [R[0] - b * k, Y];
+    P = [L[0] + tx * k, Y];
     s += '<circle cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="8" fill="#f5b041" stroke="#2c3e50" stroke-width="2.5"/>';
     msg = '😐 ぺちゃんこ。いちばん 長い ' + longest + 'cm ＝ のこりの 和 ' + rest + 'cm。\n円が 1つの 点で ふれる だけ。3つの 点が 一直線に ならんで しまう。';
   } else {
@@ -872,13 +906,13 @@ function consRender() {
     if (st === 2) s += seg(CB, [CB[0] + 5 * CK * Math.cos(rad(155)), CB[1] - 5 * CK * Math.sin(rad(155))], '#8e44ad', 1.5, '4 4');
   } else if (consKey === 'lal') {
     if (st === 1) s += protractor(CA, 0, 46);
-    if (st >= 1) s += seg(CA, [CA[0] + 240 * Math.cos(rad(50)), CA[1] - 240 * Math.sin(rad(50))], '#3498db', 2, '7 5') + sector(CA, CB, C, 22, '#5dade2') + T(CA[0] + 40, CA[1] - 18, '50°', { fs: 13, c: '#2471a3' });
+    if (st >= 1) s += seg(CA, [CA[0] + 240 * Math.cos(rad(50)), CA[1] - 240 * Math.sin(rad(50))], '#3498db', 2, '7 5') + sector(CA, CB, C, 22, '#5dade2') + (function () { const q = bis(CA, CB, C, 64); return T(q[0], q[1], '50°', { fs: 13, c: '#2471a3' }); })();
     if (st >= 2) s += seg(CA, C, '#e67e22', 4) + T(CA[0] + 36, CA[1] - 78, '4cm', { fs: 13, c: '#d35400' });
   } else {
     if (st === 1) s += protractor(CA, 0, 46);
     if (st === 2) s += protractor(CB, 180, 46);
-    if (st >= 1) s += seg(CA, [CA[0] + 260 * Math.cos(rad(45)), CA[1] - 260 * Math.sin(rad(45))], '#3498db', 2, '7 5') + sector(CA, CB, C, 22, '#5dade2') + T(CA[0] + 42, CA[1] - 16, '45°', { fs: 13, c: '#2471a3' });
-    if (st >= 2) s += seg(CB, [CB[0] + 240 * Math.cos(rad(120)), CB[1] - 240 * Math.sin(rad(120))], '#e67e22', 2, '7 5') + sector(CB, C, CA, 22, '#f5b041') + T(CB[0] - 38, CB[1] - 18, '60°', { fs: 13, c: '#d35400' });
+    if (st >= 1) s += seg(CA, [CA[0] + 260 * Math.cos(rad(45)), CA[1] - 260 * Math.sin(rad(45))], '#3498db', 2, '7 5') + sector(CA, CB, C, 22, '#5dade2') + (function () { const q = bis(CA, CB, C, 64); return T(q[0], q[1], '45°', { fs: 13, c: '#2471a3' }); })();
+    if (st >= 2) s += seg(CB, [CB[0] + 240 * Math.cos(rad(120)), CB[1] - 240 * Math.sin(rad(120))], '#e67e22', 2, '7 5') + sector(CB, C, CA, 22, '#f5b041') + (function () { const q = bis(CB, CA, C, 64); return T(q[0], q[1], '60°', { fs: 13, c: '#d35400' }); })();
   }
   if (st >= 3) {
     s += poly([CA, CB, C], 'rgba(46,204,113,0.18)', '#27ae60', 4);
@@ -943,8 +977,8 @@ renderInput('e-list', { id: 'cg_D', text: '同じ 三角形 ABC と DEF で、<b
   hint: '角 D に 対応するのは 角 A。角 A は 書いて いない けど、角 B と 角 C から 出せる。',
   traps: { '48': '48° は 角 B（＝ 角 E）。D に 対応するのは A。', '62': '62° は 角 C（＝ 角 F）。D に 対応するのは A。', '110': '180 − 48 − 62 を もう 一度 計算して みよう。' } });
 renderChoice('e-list', { id: 'cg_sq', text: '正方形に 対角線を 1本 ひいて、2つの 三角形に 切った。この 2つは 合同。<b>どの 条件で</b> 言える？', col: true,
-  options: ['① 3つの 辺が それぞれ 同じ', '③ 1つの 辺と 両はしの 角が 同じ', '①でも ③でも 言える'], answer: 2,
-  ok: '辺は「正方形の 辺・正方形の 辺・同じ 対角線」で ①。対角線と その 両はしの 45° で ③ でも 言える。理由は 1つ 言えれば じゅうぶん。',
+  options: ['① だけ（3つの 辺が それぞれ 同じ）で 言える', '③ だけ（1つの 辺と 両はしの 角）で 言える', '① でも ③ でも 言える'], answer: 2,
+  ok: '辺は「正方形の 辺・正方形の 辺・同じ 対角線」で ①。対角線と その 両はしの 45° で ③ でも 言える。じつは「2辺と あいだの 90°」で ② でも 言える。テストでは 理由を 1つ 書けば じゅうぶん。',
   hint: '正方形の 4つの 辺は ぜんぶ 同じ。対角線は 2つの 三角形で 同じ 1本。角は？（正方形の 90° を 対角線が 半分に する）' });
 
 /* ============ 6. 等積・面積の 単位 ============ */
@@ -997,18 +1031,18 @@ renderChoice('f-list', { id: 'pe_same', text: '面積が 同じ 2つの 図形�
   options: ['かならず 同じ', '同じとは かぎらない'], answer: 1,
   ok: 'ペントミノは どれも 面積 5 だけど、まわりは 10 の ものと 12 の ものが あった。面積と まわりの 長さは べつ もの。',
   hint: 'さっきの P と X を 思い出そう。面積は どちらも 5。まわりは？' });
-renderInput('f-list', { id: 'eq_rect', text: '底辺 6cm・高さ 4cm の 三角形と、面積が 同じ 長方形を 作る。たてを 3cm に すると、<b>よこは 何cm</b>？', answer: 4, unit: 'cm',
-  ok: '三角形の 面積 ＝ 6 × 4 ÷ 2 ＝ 12cm²。長方形は たて × よこ ＝ 12 だから、3 × □ ＝ 12 → よこ 4cm。',
+renderInput('f-list', { id: 'eq_rect', text: '底辺 9cm・高さ 4cm の 三角形と、面積が 同じ 長方形を 作る。たてを 3cm に すると、<b>よこは 何cm</b>？', answer: 6, unit: 'cm',
+  ok: '三角形の 面積 ＝ 9 × 4 ÷ 2 ＝ 18cm²。長方形は たて × よこ ＝ 18 だから、3 × □ ＝ 18 → よこ 6cm。',
   hint: 'まず 三角形の 面積（底辺 × 高さ ÷ 2）。それと 同じ 面積に なる よこは？',
-  traps: { '8': '三角形の 面積は 底辺 × 高さ ÷ 2。÷ 2 を わすれて いない？（24 では なく 12）', '12': '12 は 面積（cm²）。よこの 長さは 12 ÷ 3。', '2': '6 × 4 ÷ 2 ＝ 12。12 ÷ 3 を もう 一度。' } });
-renderInput('f-list', { id: 'un_dm', text: '1dm² は 何cm²？', answer: 100, unit: 'cm²',
-  ok: '1dm ＝ 10cm。たて 10 × よこ 10 ＝ 100cm²。上の 図の 小さい マス 100こ。',
-  hint: '上の 図の 小さい マス（1cm²）は いくつ？',
-  traps: { '10': '1辺は 10cm だけど、面積は たて 10 × よこ 10。' } });
-renderInput('f-list', { id: 'un_m', text: '1m² は 何cm²？', answer: 10000, unit: 'cm²',
-  ok: '1m ＝ 100cm。たて 100 × よこ 100 ＝ 10000cm²。（1m² ＝ 100dm²、1dm² ＝ 100cm² だから 100 × 100 でも 同じ）',
-  hint: '1m は 何cm？ たても よこも その 長さ。',
-  traps: { '100': '1m ＝ 100cm は 長さ。面積は たて 100 × よこ 100。', '1000': '0の 数を もう 一度。100 × 100 ＝ ？' } });
+  traps: { '12': '三角形の 面積は 底辺 × 高さ ÷ 2。÷ 2 を わすれて いない？（36 では なく 18）', '18': '18 は 面積（cm²）。よこの 長さは 18 ÷ 3。', '2': '18 ÷ 9 に なってる。たては 3cm。18 ÷ 3。' } });
+renderInput('f-list', { id: 'un_dm3', text: '3dm² は 何cm²？', answer: 300, unit: 'cm²',
+  ok: '1dm² ＝ 100cm²（たて 10 × よこ 10）。その 3つ ぶんで 300cm²。',
+  hint: '1dm² は 何cm²？ 上の 図の 小さい マスを 思い出そう。それが 3つ。',
+  traps: { '30': '1dm ＝ 10cm は 長さ。面積は 1dm² ＝ 100cm²。それが 3つ。', '3': '単位が かわると 数も かわる。1dm² ＝ 100cm²。' } });
+renderInput('f-list', { id: 'un_m2', text: '<b>チャレンジ</b>：2m² は 何cm²？', answer: 20000, unit: 'cm²',
+  ok: '1m² ＝ 100cm × 100cm ＝ 10000cm²。その 2つ ぶんで 20000cm²。',
+  hint: '1m ＝ 100cm。1m² は たて 100 × よこ 100。それが 2つ。',
+  traps: { '200': '1m ＝ 100cm は 長さ。1m² は 100 × 100 ＝ 10000cm²。', '2000': '0の 数を もう 一度。10000 × 2。', '200000': '0が 1つ 多い。10000 × 2。' } });
 
 /* ---- 結果 ---- */
 function showResult() {
