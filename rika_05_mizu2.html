@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>理科5 — 水の ひみつ (A água)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: #2d2d2d;
+    background: #f5f5f5;
+    font-size: 15px;
+    line-height: 1.8;
+    padding: 16px;
+  }
+  .page { max-width: 640px; margin: 0 auto; }
+
+  .header { text-align: center; padding: 20px 0 12px; }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #3498db, #2ecc71);
+    color: #fff; padding: 4px 16px; border-radius: 16px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  }
+  .header h1 { font-size: 22px; font-weight: 900; margin-top: 8px; color: #2c3e50; }
+  .header .sub { font-size: 13px; color: #888; }
+
+  .card {
+    background: #fff; border-radius: 16px; padding: 20px 22px;
+    margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 17px; font-weight: 900; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p { margin-bottom: 10px; }
+
+  .equation {
+    text-align: center; font-size: 22px; font-weight: 900;
+    margin: 14px 0; color: #2c3e50;
+    background: #f8f9fa; border-radius: 10px; padding: 12px;
+  }
+
+  .tip {
+    background: #f0f7ff; border-left: 4px solid #3498db;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .tip b { color: #2980b9; }
+  .callout-green {
+    background: #eafff0; border-left: 4px solid #27ae60;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-green b { color: #27ae60; }
+  .callout-orange {
+    background: #fff8f0; border-left: 4px solid #e67e22;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin: 14px 0; font-size: 14px; line-height: 1.7;
+  }
+  .callout-orange b { color: #e67e22; }
+
+  .vocab { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .vocab-chip {
+    background: #eaf6ff; border: 1px solid #bee0fa; border-radius: 8px;
+    padding: 4px 10px; font-size: 12px;
+  }
+  .vocab-chip .pt { font-weight: 700; color: #2980b9; }
+
+  .practice-q {
+    background: #fafafa; border: 2px solid #e0e0e0; border-radius: 12px;
+    padding: 16px; margin: 18px 0 12px; position: relative;
+  }
+  .practice-q .q-num {
+    position: absolute; top: -10px; left: 12px;
+    background: #3498db; color: #fff;
+    width: 26px; height: 26px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900;
+  }
+  .practice-q .q-text { font-size: 15px; margin-bottom: 10px; padding-top: 4px; }
+  .answer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .answer-row input {
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 700;
+    border: 2px solid #ddd; border-radius: 8px; padding: 8px 12px;
+    text-align: center; outline: none; background: #fff; width: 130px;
+  }
+  .answer-row input:focus { border-color: #3498db; }
+  .answer-row input.correct { border-color: #27ae60; background: #eafff0; }
+  .answer-row input.wrong { border-color: #e74c3c; background: #fff5f5; }
+  .answer-row .unit { font-size: 16px; font-weight: 700; color: #888; }
+  .check-btn {
+    font-family: 'Nunito', sans-serif;
+    background: #3498db; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .check-btn:hover { background: #2980b9; }
+  .feedback { margin-top: 8px; font-size: 14px; font-weight: 700; min-height: 22px; }
+  .feedback.correct { color: #27ae60; }
+  .feedback.wrong { color: #e74c3c; }
+  .result-box {
+    text-align: center; padding: 20px; background: #f0f7ff;
+    border-radius: 12px; margin-top: 16px; display: none;
+  }
+  .result-box .score { font-size: 32px; font-weight: 900; color: #2c3e50; }
+  .result-box .msg { font-size: 14px; color: #666; margin-top: 6px; }
+
+  .choice-btn {
+    flex: 1; font-family: 'Nunito', sans-serif;
+    background: #fff; color: #2c3e50; border: 3px solid #ddd; border-radius: 12px;
+    padding: 14px 10px; font-size: 26px; font-weight: 900; cursor: pointer;
+  }
+  .choice-btn:hover { border-color: #3498db; }
+  .choice-btn.correct { border-color: #27ae60; background: #eafff0; color: #1e8449; }
+  .choice-btn.wrong { border-color: #e74c3c; background: #fff5f5; color: #c0392b; }
+  .choice-btn:disabled { cursor: default; }
+</style>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<style>
+  .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-btn.small { font-size: 16px; padding: 12px 6px; }
+  .choice-row.col { flex-direction: column; }
+  .choice-row.col .choice-btn.small { text-align: left; padding: 12px 14px; }
+  .fig-host { background: #fafcff; border: 2px solid #e3ecf5; border-radius: 12px; margin: 8px 0; padding: 6px; }
+  .fig-svg { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: manipulation; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-weight: 900; font-size: 14px; margin: 6px 0; }
+  .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid #b0bec5; }
+  .slider-row { display: flex; align-items: center; gap: 10px; font-weight: 900; color: #2c3e50; margin: 6px 0; }
+  .slider-row input[type=range] { flex: 1; min-width: 0; height: 34px; accent-color: #e74c3c; }
+  .slider-row .val { width: 64px; text-align: right; font-size: 18px; }
+  .state-label { text-align: center; font-size: 16px; font-weight: 900; padding: 4px 0 8px; min-height: 2.6em; color: #2c3e50; line-height: 1.6; }
+  .fig-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; }
+  .fig-btns button {
+    font-family: inherit; font-weight: 900; font-size: 15px; border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    border: 2px solid #3498db; background: #fff; color: #2980b9;
+  }
+  .fig-btns button.on { background: #3498db; color: #fff; }
+  .fig-btns button.warm { border-color: #e67e22; color: #e67e22; }
+  .fig-btns button.warm.on { background: #e67e22; color: #fff; }
+  .fig-btns.small button { font-size: 13px; padding: 6px 11px; }
+
+  /* せつめいの 箱 */
+  .ex { background: #f8fbff; border: 2px solid #e3ecf5; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 15px; line-height: 1.85; }
+  .ex-h { font-weight: 900; color: #2c3e50; font-size: 16px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+  .ex-n { display: inline-flex; flex: none; width: 22px; height: 22px; border-radius: 11px; background: #3498db; color: #fff; font-size: 13px; align-items: center; justify-content: center; }
+  .ex ul { margin: 2px 0 0 1.1em; padding: 0; }
+  .ex li { margin: 2px 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+  .flow .f { background: #fff; border: 2px solid #d6eaf8; border-radius: 999px; padding: 3px 12px; font-weight: 900; font-size: 14px; }
+  .flow .ar { color: #3498db; font-weight: 900; }
+  .try-box { background: #fff8f0; border: 2px dashed #f0b27a; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 15px; line-height: 1.85; }
+  .try-h { font-weight: 900; color: #e67e22; }
+  .q-head { font-weight: 900; color: #2c3e50; font-size: 16px; margin: 18px 0 4px; padding-top: 12px; border-top: 2px dashed #e3ecf5; }
+  .cell-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+  .cell-grid > div { border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.7; }
+  .cell-grid b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .pt-w { color: #2980b9; font-weight: 900; }
+  ruby rt { font-size: 10px; font-weight: 700; }
+  @media (max-width: 640px) {
+    .cell-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="header">
+    <div class="badge">理科 5</div>
+    <h1>💧 水の ひみつ — めぐる・うく・とかす</h1>
+    <div class="sub">A água — 学校で いま やっている ところ（5.º ano）と、その 少し 先</div>
+  </div>
+
+  <!-- ===== 0. きょうの 地図 ===== -->
+  <div class="card">
+    <div class="card-title">🗺️ きょうの 地図</div>
+    <p>りか2で「水の 3つの すがた」「水が めぐる じゅんばん」「浄水場」を やったね。きょうは その つづき。学校の 教科書に 出てくる <b>ポルトガル語の ことば</b>と、ほかの ものには ない <b>水の とくべつな 性質</b>を 見て いく。</p>
+    <div class="flow">
+      <span class="f">🔄 水の 旅</span><span class="ar">→</span>
+      <span class="f">🛁 地球の 水</span><span class="ar">→</span>
+      <span class="f">🧪 純粋な 水</span><span class="ar">→</span>
+      <span class="f">🧊 氷が うく</span><span class="ar">→</span>
+      <span class="f">🥄 とかす</span><span class="ar">→</span>
+      <span class="f">🚰 飲める 水</span>
+    </div>
+    <div class="tip"><b>💡 読み方</b>：せつめいの 箱 → 図を 動かす → ✋ やってみよう → ✏️ もんだい、の じゅんで 進もう。図の ボタンや スライダーは 何回 さわっても いい。</div>
+  </div>
+
+  <!-- ===== 1. 水の 旅 ===== -->
+  <div class="card">
+    <div class="card-title">🔄 1. 水の 旅を もう1回（ciclo da água）</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>水は 形を かえて、ずっと 旅を して いる</div>
+      海の 水は 空へ 上がり、雨に なって ふり、川や 地面の 下を 通って、また 海に もどる。地球の 水は へったり ふえたり せず、<b>形と 場所を かえながら ぐるぐる 回って いる</b>。この 旅を 動かして いるのは <b>太陽の 熱</b>と、水を 下へ 引っぱる <b>重さ（重力）</b>。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>学校で 出てくる ことば 7つ</div>
+      <ul>
+        <li><b>蒸発</b>（<span class="pt-w">evaporação</span>）：海・川・湖の 水が 水蒸気に なって 空へ</li>
+        <li><b><ruby>蒸散<rt>じょうさん</rt></ruby></b>（<span class="pt-w">transpiração</span>）：植物の 葉から 水蒸気が 出る。地面からの 蒸発と 合わせて <span class="pt-w">evapotranspiração</span></li>
+        <li><b><ruby>凝結<rt>ぎょうけつ</rt></ruby></b>（<span class="pt-w">condensação</span>）：水蒸気が 冷えて 小さな 水の つぶに → 雲</li>
+        <li><b><ruby>降水<rt>こうすい</rt></ruby></b>（<span class="pt-w">precipitação</span>）：雨・雪・ひょう（granizo）が ふる</li>
+        <li><b>地表を 流れる</b>（<span class="pt-w">escorrência</span>）：地面の 上を 流れて 川へ、海へ</li>
+        <li><b>しみこむ</b>（<span class="pt-w">infiltração</span>）：地面の 中へ。地下水が たまる 地層が <span class="pt-w">aquífero</span></li>
+        <li><b>わき水</b>（<span class="pt-w">nascente</span>）：地下水が 地面から わき出る ところ。川の はじまりに なる ことも</li>
+      </ul>
+    </div>
+
+    <p>ボタンを おすと、その ことばの 矢印が 光るよ。</p>
+    <div class="fig-btns small" id="cy-btns"></div>
+    <div class="fig-host"><svg class="fig-svg" id="cy-svg" viewBox="0 0 360 260" style="max-width:480px"></svg></div>
+    <div class="state-label" id="cy-label"></div>
+
+    <div class="try-box"><span class="try-h">✋ やってみよう — 蒸散を 見る</span><br>
+      晴れた 日に、葉っぱの ついた 木の 枝に とうめいな ビニールぶくろを かぶせて、口を しばって おく。数時間 たつと、ふくろの 内がわが くもって <b>水てき</b>が つく。葉から 出た 水蒸気が、ふくろの 中で 冷えて 水に もどった（凝結）しるし。</div>
+
+    <div class="callout-green"><b>✅ 見分け方</b>：「空へ 上がる」のは 蒸発・蒸散、「空で 雲に なる」のが 凝結、「空から 下りる」のが 降水、「地面の 上」が escorrência、「地面の 中」が infiltração。</div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="a-list"></div>
+  </div>
+
+  <!-- ===== 2. 地球の 水 ===== -->
+  <div class="card">
+    <div class="card-title">🛁 2. 地球の 水を おふろ 1ぱいに すると</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>塩水と 淡水</div>
+      海の 水は 塩からい <b>塩水</b>（<span class="pt-w">água salgada</span>）。塩からくない 水を <b><ruby>淡水<rt>たんすい</rt></ruby></b>（<span class="pt-w">água doce</span>）と いう。<br>
+      <span class="pt-w">doce</span> は ふだん「あまい」の 意味だけど、ここでは「<b>塩からくない</b>」の 意味。さとうが 入って いる わけでは ない。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>100L に ちぢめて 考える</div>
+      地球の 水は 多すぎて、数が 大きすぎる。そこで、ぜんぶを <b>おふろ 1ぱい（100L）</b>に ちぢめて みよう。100L を 100マスに すると、<b>1マス ＝ 1L ＝ 1%</b>。算数21の 100マスと 同じ 見方だよ。
+    </div>
+
+    <div class="fig-btns small" id="w-btns"></div>
+    <div class="fig-host"><svg class="fig-svg" id="w-svg" viewBox="0 0 276 276" style="max-width:300px"></svg></div>
+    <div class="legend" id="w-legend"></div>
+    <div class="state-label" id="w-label"></div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">3</span>淡水は どこに ある？</div>
+      <ul>
+        <li><b>氷</b>：約70%。南極や グリーンランドの 大きな 氷（<span class="pt-w">calota polar</span>）や、高い 山の <ruby>氷河<rt>ひょうが</rt></ruby>（<span class="pt-w">glaciar</span>）</li>
+        <li><b>地下水</b>：約30%（29% くらい）。地面の 下の aquífero に たまって いる</li>
+        <li><b>川・湖・空気の 中 など</b>：約1% だけ</li>
+      </ul>
+      人が いちばん 使いやすい 川や 湖の 水は、おふろで いうと <b>大さじ 2はい 弱</b>。
+    </div>
+
+    <div class="tip"><b>💡 % の 計算は 算数21と 同じ「10% から」</b>：淡水 2.5L の 10% は 2.5 ÷ 10 ＝ <b>0.25L</b>。70% は その 7こ ぶんで 0.25 × 7 ＝ <b>1.75L</b>。</div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="b-list"></div>
+  </div>
+
+  <!-- ===== 3. 純粋な 水 ===== -->
+  <div class="card">
+    <div class="card-title">🧪 3. 純粋な 水の 性質</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>純粋な 水（água pura）って？</div>
+      水 <b>だけ</b>で できて いて、ほかの ものが 何も まざって いない 水。純粋な 水には 3つの 性質が ある。
+      <ul>
+        <li>色が ない ＝ <span class="pt-w">incolor</span>（cor は「色」）</li>
+        <li>においが ない ＝ <span class="pt-w">inodora</span>（odor は「におい」）</li>
+        <li>味が ない ＝ <span class="pt-w">insípida</span></li>
+      </ul>
+      ポルトガル語の <b>in-</b> は「〜が ない」の 意味。incolor ＝ in ＋ cor ＝ 色が ない。
+    </div>
+    <div class="callout-orange"><b>⚠️ 実験の 水は なめない。</b>理科室の 水や、何が 入って いるか わからない 水を、味を たしかめる ために なめては いけない。</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>とける 温度・ふっとう する 温度は きまって いる</div>
+      <ul>
+        <li><b>0℃</b>：氷が とけて 水に なる。水が こおる のも 0℃。これを <span class="pt-w">ponto de fusão</span>（とける 温度）と いう</li>
+        <li><b>100℃</b>：水が ふっとう して、中から あわ（水蒸気）が ボコボコ 出る。<span class="pt-w">ponto de ebulição</span>（ふっとう する 温度）</li>
+      </ul>
+      ただし 100℃ は、<b>海と 同じ 高さ</b>（ふつうの 気圧）での 話。
+    </div>
+
+    <p>スライダーで 温度を かえて みよう。場所の ボタンも おして みて。</p>
+    <div class="fig-btns small" id="th-btns"></div>
+    <div class="fig-host"><svg class="fig-svg" id="th-svg" viewBox="0 0 320 220" style="max-width:420px"></svg></div>
+    <div class="slider-row">温度 <input type="range" id="th-t" min="-20" max="120" value="20"><span class="val" id="th-v">20℃</span></div>
+    <div class="state-label" id="th-label"></div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">3</span>山の 上では 100℃に ならない</div>
+      空気には 重さが あって、上から 水の 表面を おして いる（<ruby>気圧<rt>きあつ</rt></ruby>）。高い 山の 上は 空気が うすく、おす 力が 弱いので、水は <b>100℃より 低い 温度で ふっとう</b> する。
+      <ul>
+        <li>ポルトガルの エストレーラ山（約2000m）：約93℃</li>
+        <li>富士山の 頂上（約3776m）：約87℃ → お湯が 100℃に ならないので、ごはんが うまく たけない ことが ある</li>
+      </ul>
+    </div>
+    <div class="tip"><b>💡 塩水は 0℃では こおらない</b>：海の 水は 約−2℃ まで こおらない。冬に 道に 塩を まくと こおりにくく なるのも この ため。「0℃・100℃」は <b>純粋な 水</b>の きまり。</div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="c-list"></div>
+  </div>
+
+  <!-- ===== 4. 氷は なぜ うく ===== -->
+  <div class="card">
+    <div class="card-title">🧊 4. 氷は なぜ うく？</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>水は こおると ふくらむ</div>
+      水 1L を こおらせると、氷は <b>約1.1L</b> に なる。<b>約1わり（約9%）ふえる</b>。重さは かわらないのに、体積（かさ）だけ 大きく なる。
+    </div>
+
+    <div class="fig-btns" id="ice-btns"></div>
+    <div class="fig-host"><svg class="fig-svg" id="ice-svg" viewBox="0 0 320 200" style="max-width:380px"></svg></div>
+    <div class="state-label" id="ice-label"></div>
+
+    <div class="try-box"><span class="try-h">✋ やってみよう（家で）</span><br>
+      ペットボトルに 水を いっぱい 入れて、ふたを して こおらせる。次の 日、ボトルが <b>ぱんぱんに ふくらんで いる</b>。（ガラスの びんで やると われるので、やらない）</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>うく か しずむ か は「同じ 体積の 重さ」で きまる</div>
+      同じ 1L の 体積で くらべると、
+      <ul>
+        <li>水 1L ＝ 約1000g</li>
+        <li>氷 1L ＝ 約920g（ふくらんだ ぶん、つぶが すかすかに なって いる）</li>
+      </ul>
+      同じ 体積なら <b>氷の ほうが 軽い</b>。だから 水に うく。<br>
+      ほとんどの ものは、固体に なると <b>ちぢんで</b>、液体より 重く なる。たとえば、とかした ロウを 固めると、まん中が へこむ（ちぢんだ しるし）。<b>こおると ふくらむ 水は、とくべつ</b>。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">3</span>氷山は 9わりが かくれて いる</div>
+      海に うく 大きな 氷の かたまり（<ruby>氷山<rt>ひょうざん</rt></ruby> — <span class="pt-w">icebergue</span>）は、水の 上に 見えて いるのは <b>約1わり だけ</b>。のこり 約9わりは 水の 下。むかし、大きな 船（タイタニック号）が 氷山に ぶつかって しずんだ ことが ある。
+    </div>
+    <div class="fig-host"><svg class="fig-svg" id="berg-svg" viewBox="0 0 300 190" style="max-width:360px"></svg></div>
+
+    <div class="callout-green"><b>🐟 発展：4℃の ひみつ</b><br>
+      水は <b>約4℃</b>の とき いちばん ちぢんで 重く なる。冬、湖の 表面が 冷えて 4℃より 冷たく なると、その 水は 軽いので 上に のこり、<b>上から こおる</b>。氷の ふたの 下、湖の 底には 約4℃の 水が のこるので、魚は 冬を こせる。</div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="d-list"></div>
+  </div>
+
+  <!-- ===== 5. とかす 名人 ===== -->
+  <div class="card">
+    <div class="card-title">🥄 5. 水は「とかす 名人」</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>とける ＝ 見えなく なる けど、なくならない</div>
+      食塩を 水に 入れて まぜると、見えなく なる。これは、食塩が 目に 見えない ほど 小さな つぶに ばらばらに なって、水の つぶの 間に 入りこんだ から。<br>
+      なくなって いない しょうこ：
+      <ul>
+        <li><b>重さ</b>：水 100g ＋ 食塩 10g → 食塩水は <b>110g</b>（へらない）</li>
+        <li><b>水を 蒸発させる</b>と、食塩が また 出てくる</li>
+      </ul>
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>3つの ことば</div>
+      <div class="cell-grid">
+        <div style="background:#eaf6ff"><b style="color:#2471a3">solvente</b>とかす 方<br>（例：水）</div>
+        <div style="background:#fef5e7"><b style="color:#b9770e">soluto</b>とける もの<br>（例：食塩・さとう）</div>
+        <div style="background:#eafaf1"><b style="color:#1e8449">solução</b>できた 液 ＝ <ruby>水溶液<rt>すいようえき</rt></ruby><br>（例：食塩水）</div>
+      </div>
+      solvente ＋ soluto ＝ solução。水は いろいろな ものを とかすので「とかす 名人」と よばれる。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">3</span>とけた か どうか の 見分け方</div>
+      水溶液は <b>すきとおって いる</b>（向こうが 見える）。色は ついて いても いい（食紅を とかした 色水、うすい 紅茶）。<br>
+      とけない ものは、
+      <ul>
+        <li><b>すな</b>：まぜても しばらく すると 底に しずむ</li>
+        <li><b>油</b>：上に ういて、2つの 層に 分かれる</li>
+        <li><b>小麦粉</b>：白く にごって、向こうが 見えない</li>
+      </ul>
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">4</span>とける 量には 限りが ある</div>
+      水 100g に とける 量は きまって いる。それ 以上 入れると、とけのこって 底に たまる。もう とけない 状態を <b>ほう和</b>（<span class="pt-w">solução saturada</span>）と いう。<br>
+      下の 図で、スプーンで 入れて みよう。温度を かえると どう なる？
+    </div>
+
+    <div class="fig-btns small" id="ds-sub"></div>
+    <div class="fig-btns small" id="ds-temp"></div>
+    <div class="fig-host"><svg class="fig-svg" id="ds-svg" viewBox="0 0 320 210" style="max-width:380px"></svg></div>
+    <div class="fig-btns" id="ds-add"></div>
+    <div class="state-label" id="ds-label"></div>
+
+    <div class="callout-green"><b>✅ 図で わかる こと</b><br>
+      ・20℃の 水 100g に、食塩は <b>約36g</b>、さとうは <b>約200g</b>（水より 重い！）まで とける<br>
+      ・60℃に すると、さとうは <b>約290g</b> まで ふえる。でも 食塩は 約37g で <b>ほとんど かわらない</b></div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">5</span>とけた ものを 取り出す</div>
+      とけた 食塩は つぶが 小さすぎて、ろ紙で こしても 通りぬけて しまう。取り出すには <b>水だけを 蒸発させる</b>。<br>
+      海水を 広い 池に 入れて、太陽と 風で 水を 蒸発させ、塩を 取るのが <ruby>塩田<rt>えんでん</rt></ruby>（<span class="pt-w">salinas</span>）。ポルトガルでは アヴェイロ（Aveiro）の 塩田が 有名。
+    </div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="e-list"></div>
+  </div>
+
+  <!-- ===== 6. 飲める 水と 純粋な 水 ===== -->
+  <div class="card">
+    <div class="card-title">🚰 6. 飲める 水と 純粋な 水は ちがう</div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">1</span>しぜんの 水は「何かが とけた 水」</div>
+      <ul>
+        <li><b>海水</b>（<span class="pt-w">água salgada</span>）：1L に 塩が <b>約35g</b> とけて いる（約3.5%）</li>
+        <li><b>ミネラルウォーター</b>（<span class="pt-w">água mineral</span>）：地面の 下を 通る うちに、カルシウム などの ミネラルが とけた 水。ラベルに 量が 書いて ある</li>
+        <li><b>水道水</b>（<span class="pt-w">água da torneira</span>）：浄水場（りか2）で、ばいきんを なくす ための 薬（<ruby>塩素<rt>えんそ</rt></ruby>）が 少し とけて いる</li>
+      </ul>
+      どれも 水溶液。<b>純粋な 水では ない</b>。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">2</span>純粋な 水は 作る もの — 蒸留水（água destilada）</div>
+      水を ふっとう させて、出てきた 水蒸気だけを 冷やして 集めると、とけて いた ものが のこされて、<b>水だけ</b>に なる。これが <ruby>蒸留水<rt>じょうりゅうすい</rt></ruby>。理科の 実験や、薬を 作る ときに 使う。ミネラルが 入って いないので、ふだんの 飲み水には 使わない。
+    </div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">3</span>água potável ＝ 飲んでも 安全な 水</div>
+      飲める 水（<span class="pt-w">água potável</span>）は、ばいきんや 体に わるい ものが 入って いない 水。<b>純粋で なくても いい</b>（水道水・ミネラルウォーターは 飲める）。<br>
+      ぎゃくに、すきとおって きれいに 見える 川の 水でも、ばいきんが いれば 飲めない。<b>「きれいに 見える」「純粋」「飲める」は ぜんぶ べつの こと</b>。
+    </div>
+
+    <p>3つの 水を 1てきずつ ガラスに おいて、蒸発させて みよう。</p>
+    <div class="fig-btns" id="ev-btns"></div>
+    <div class="fig-host"><svg class="fig-svg" id="ev-svg" viewBox="0 0 330 140" style="max-width:420px"></svg></div>
+    <div class="state-label" id="ev-label"></div>
+
+    <div class="ex">
+      <div class="ex-h"><span class="ex-n">4</span>水は 大切な 資源（recurso）</div>
+      地球の 淡水で 使いやすい のは、おふろ 1ぱいの うち 大さじ 2はい 弱（2. で 見た とおり）。しかも 雨の 少ない 年や 地方も ある。ポルトガルでも 夏に 雨が ふらず、水が 足りなく なる ことが ある。
+      <ul>
+        <li>歯みがきの 間は 水を 止める</li>
+        <li>シャワーを 出しっぱなしに しない</li>
+        <li>雨水を ためて 植物に あげる</li>
+        <li>川や 海に ごみや 油を すてない（よごれた 水を きれいに するには、たくさんの エネルギーが いる）</li>
+      </ul>
+    </div>
+
+    <div class="q-head">✏️ たしかめ もんだい</div>
+    <div id="f-list"></div>
+  </div>
+
+  <!-- ===== ことば ===== -->
+  <div class="card">
+    <div class="card-title">📚 ことば（ポルトガル語 ↔ 日本語）</div>
+    <div class="vocab">
+      <span class="vocab-chip"><span class="pt">ciclo da água</span> 水の じゅんかん</span>
+      <span class="vocab-chip"><span class="pt">evaporação</span> 蒸発</span>
+      <span class="vocab-chip"><span class="pt">transpiração</span> 蒸散（植物）</span>
+      <span class="vocab-chip"><span class="pt">evapotranspiração</span> 蒸発＋蒸散</span>
+      <span class="vocab-chip"><span class="pt">condensação</span> 凝結（雲が できる）</span>
+      <span class="vocab-chip"><span class="pt">precipitação</span> 降水（雨・雪・ひょう）</span>
+      <span class="vocab-chip"><span class="pt">granizo</span> ひょう</span>
+      <span class="vocab-chip"><span class="pt">escorrência</span> 地表を 流れる こと</span>
+      <span class="vocab-chip"><span class="pt">infiltração</span> しみこむ こと</span>
+      <span class="vocab-chip"><span class="pt">aquífero</span> 地下水が たまる 地層</span>
+      <span class="vocab-chip"><span class="pt">nascente</span> わき水</span>
+      <span class="vocab-chip"><span class="pt">água salgada</span> 塩水</span>
+      <span class="vocab-chip"><span class="pt">água doce</span> 淡水</span>
+      <span class="vocab-chip"><span class="pt">calota polar</span> 南極・北極の 氷</span>
+      <span class="vocab-chip"><span class="pt">glaciar</span> 氷河</span>
+      <span class="vocab-chip"><span class="pt">água pura</span> 純粋な 水</span>
+      <span class="vocab-chip"><span class="pt">incolor</span> 色が ない</span>
+      <span class="vocab-chip"><span class="pt">inodora</span> においが ない</span>
+      <span class="vocab-chip"><span class="pt">insípida</span> 味が ない</span>
+      <span class="vocab-chip"><span class="pt">ponto de fusão</span> とける 温度</span>
+      <span class="vocab-chip"><span class="pt">ponto de ebulição</span> ふっとう する 温度</span>
+      <span class="vocab-chip"><span class="pt">icebergue</span> 氷山</span>
+      <span class="vocab-chip"><span class="pt">solvente</span> とかす 方</span>
+      <span class="vocab-chip"><span class="pt">soluto</span> とける もの</span>
+      <span class="vocab-chip"><span class="pt">solução</span> 水溶液</span>
+      <span class="vocab-chip"><span class="pt">solução saturada</span> ほう和</span>
+      <span class="vocab-chip"><span class="pt">salinas</span> 塩田</span>
+      <span class="vocab-chip"><span class="pt">água potável</span> 飲める 水</span>
+      <span class="vocab-chip"><span class="pt">água mineral</span> ミネラルウォーター</span>
+      <span class="vocab-chip"><span class="pt">água destilada</span> 蒸留水</span>
+      <span class="vocab-chip"><span class="pt">recurso</span> 資源</span>
+    </div>
+    <div class="result-box" id="result-box">
+      <div class="score" id="result-score"></div>
+      <div class="msg" id="result-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzMtLhBPLYJyCAL_SS4TDoRKw4YKGLvl78YkR6KgAPsoj1-L9GdzMBbiqnKePxO8XNZ/exec';
+const LESSON_ID = 'rika_05_mizu2';
+const tracking = {};
+let TOTAL_Q = 0;   // 問題を つくるたびに 数える
+let submitted = false;
+let qNo = 0;
+
+function record(id, ok, detail) {
+  if (!tracking[id]) tracking[id] = { attempts: 0, correct: false, result: '', answer: '', wrong_answers: [] };
+  const t = tracking[id];
+  if (t.correct) return t;
+  t.attempts++;
+  t.answer = String(detail.answer);
+  if (ok) {
+    t.correct = true;
+    t.result = t.attempts === 1 ? 'first' : 'retry';
+  } else {
+    t.result = 'wrong';
+    t.wrong_answers.push(String(detail.answer));
+  }
+  Object.assign(t, { target: detail.target });
+  maybeFinish();
+  return t;
+}
+
+function maybeFinish() {
+  const n = Object.values(tracking).filter(t => t.correct).length;
+  if (n >= TOTAL_Q) { showResult(); sendToSheet(); }
+}
+
+/* ---- 選ぶ問題（共通） ---- */
+const CHOICE_QS = {};
+function renderChoice(hostId, q) {
+  CHOICE_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="choice-row" id="' + q.id + '-btns">' +
+    q.options.map((o, i) => '<button class="choice-btn small" onclick="choiceCheck(\'' + q.id + '\',' + i + ',this)">' + o + '</button>').join('') +
+    '</div><div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function choiceCheck(id, i, btn) {
+  const q = CHOICE_QS[id];
+  if (tracking[id] && tracking[id].correct) return;
+  const ok = i === q.answer;
+  record(id, ok, { answer: q.options[i], target: q.options[q.answer] });
+  const fb = document.getElementById(id + '-fb');
+  if (ok) {
+    btn.className = 'choice-btn small correct';
+    document.querySelectorAll('#' + id + '-btns button').forEach(x => x.disabled = true);
+    fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok;
+  } else {
+    btn.className = 'choice-btn small wrong';
+    fb.className = 'feedback wrong'; fb.textContent = '❌ ' + ((q.traps && q.traps[i]) || q.hint);
+    setTimeout(() => { btn.className = 'choice-btn small'; }, 1200);
+  }
+}
+
+function sendToSheet() {
+  if (submitted) return;
+  submitted = true;
+  const answers = {};
+  for (const [id, t] of Object.entries(tracking)) {
+    answers[id] = {
+      answer: t.answer, target: t.target, attempts: t.attempts,
+      result: t.result, wrong_answers: t.wrong_answers
+    };
+  }
+  fetch(GAS_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      lesson: LESSON_ID,
+      timestamp: new Date().toISOString(),
+      answers: answers
+    })
+  }).catch(() => {});
+}
+
+/* ---- 数を 入れる問題（共通・alts は ほかに 正解に する 数） ---- */
+const INPUT_QS = {};
+function parseDec(raw) {
+  let s = raw.trim()
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[,，．、]/g, '.')
+    .replace(/[^0-9.]/g, '');
+  return /^\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
+}
+function renderInput(hostId, q) {
+  INPUT_QS[q.id] = q; TOTAL_Q++;
+  document.getElementById(hostId).insertAdjacentHTML('beforeend',
+    '<div class="practice-q"><div class="q-num">' + (++qNo) + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="answer-row"><input id="' + q.id + '" inputmode="decimal" autocomplete="off">' +
+    (q.unit ? '<span class="unit">' + q.unit + '</span>' : '') +
+    '<button class="check-btn" onclick="inputCheck(\'' + q.id + '\')">こたえる</button></div>' +
+    '<div class="feedback" id="' + q.id + '-fb"></div></div>');
+}
+function inputCheck(id) {
+  const q = INPUT_QS[id], input = document.getElementById(id), fb = document.getElementById(id + '-fb');
+  if (!input.value.trim()) return;
+  const got = parseDec(input.value);
+  if (got === null) { fb.className = 'feedback wrong'; fb.textContent = '数で 書いてね。'; return; }
+  const ok = [q.answer].concat(q.alts || []).some(v => Math.abs(got - v) < 1e-9);
+  record(id, ok, { answer: got, target: q.answer });
+  if (ok) { input.className = 'correct'; input.disabled = true; fb.className = 'feedback correct'; fb.textContent = '⭕ 正解！ ' + q.ok; }
+  else {
+    input.className = 'wrong'; fb.className = 'feedback wrong';
+    fb.textContent = '❌ ' + got + ' じゃない。' + ((q.traps && q.traps[String(got)]) || q.hint);
+    setTimeout(() => { input.value = ''; input.className = ''; }, 1600);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.practice-q input') && INPUT_QS[e.target.id]) inputCheck(e.target.id);
+});
+
+const col = (host) => document.querySelectorAll('#' + host + ' .choice-row').forEach(r => r.classList.add('col'));
+
+/* ボタンの 列（1つだけ on） */
+function makeToggle(hostId, items, onPick, cls) {
+  const host = document.getElementById(hostId);
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = it.label; if (cls) b.classList.add(cls);
+    b.onclick = () => { host.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(it); };
+    host.appendChild(b);
+    if (i === 0) { b.classList.add('on'); onPick(it); }
+  });
+}
+/* ボタンの 列（おすだけ） */
+function makeActs(hostId, items) {
+  const host = document.getElementById(hostId);
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.textContent = it.label; if (it.cls) b.classList.add(it.cls);
+    b.onclick = it.fn; host.appendChild(b);
+  });
+}
+
+/* ============ 1. 水の 旅（図） ============ */
+const CY = [
+  { k: 'all', label: '🌍 ぜんぶ', t: 'ぜんぶ つながって、水は ぐるぐる 回って いる。ボタンを 1つずつ おして みよう。' },
+  { k: 'evap', label: '☀️ 蒸発', t: '蒸発（evaporação）：太陽の 熱で、海・川・湖の 水が 水蒸気に なって 空へ 上がる。' },
+  { k: 'transp', label: '🌳 蒸散', t: '蒸散（transpiração）：植物が 根から すった 水が、葉の 小さな あなから 水蒸気に なって 出る。' },
+  { k: 'cond', label: '☁️ 凝結', t: '凝結（condensação）：空の 高い ところは 寒い。水蒸気が 冷えて 小さな 水や 氷の つぶに なる → 雲。' },
+  { k: 'prec', label: '🌧️ 降水', t: '降水（precipitação）：雲の つぶが 集まって 重く なると、雨・雪・ひょうに なって ふる。' },
+  { k: 'esc', label: '🏞️ 地表を 流れる', t: '地表を 流れる（escorrência）：地面の 上を 流れて 川に 集まり、海へ もどる。' },
+  { k: 'inf', label: '⬇️ しみこむ', t: 'しみこむ（infiltração）：地面の 中へ しみこんで 地下水に なる。たまる 地層が aquífero。' },
+  { k: 'nas', label: '⛲ わき水', t: 'わき水（nascente）：地下水が 地面から わき出る。川の はじまりに なる ことも ある。' },
+];
+const CY_LBL = { evap: [40, 100, '蒸発'], transp: [130, 96, '蒸散'], cond: [292, 30, '凝結 → 雲'], prec: [278, 50, '降水'],
+  esc: [118, 132, '地表を 流れる'], inf: [282, 165, 'しみこむ'], nas: [172, 190, 'わき水'] };
+function cyDraw(a) {
+  const on = k => a === 'all' || a === k;
+  const C = k => on(k) ? '#e67e22' : '#95a5a6';
+  const arr = (k, d) => '<path d="' + d + '" fill="none" stroke="' + C(k) + '" stroke-width="' + (on(k) ? 4 : 2) +
+    '" stroke-linecap="round" opacity="' + (on(k) ? 1 : 0.4) + '" marker-end="url(#' + (on(k) ? 'cy-ah1' : 'cy-ah0') + ')"/>';
+  const lab = (x, y, t) => {
+    const w = t.replace(/ /g, '').length * 13 + 16;
+    return '<rect x="' + (x - w / 2) + '" y="' + (y - 14) + '" width="' + w + '" height="21" rx="6" fill="#fff" stroke="#e67e22" stroke-width="1.5"/>' +
+      '<text x="' + x + '" y="' + (y + 2) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#d35400">' + t + '</text>';
+  };
+  let s = '<defs>' +
+    '<marker id="cy-ah1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e67e22"/></marker>' +
+    '<marker id="cy-ah0" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#95a5a6"/></marker></defs>';
+  s += '<rect x="0" y="0" width="360" height="260" fill="#eaf6ff"/>';
+  s += '<circle cx="36" cy="34" r="17" fill="#f7dc6f" stroke="#f5b041" stroke-width="3"/>';
+  // 陸と 地下
+  s += '<path d="M112,160 L170,150 L290,70 L360,125 L360,260 L112,260 Z" fill="#d7b98e"/>';
+  s += '<path d="M112,215 L360,205 L360,238 L112,246 Z" fill="' + (a === 'inf' || a === 'nas' ? '#5dade2' : '#aed6f1') + '"/>';
+  s += '<text x="236" y="230" text-anchor="middle" font-size="11" font-weight="900" fill="#1f618d">地下水（aquífero）</text>';
+  s += '<path d="M112,160 L170,150 L290,70 L360,125" fill="none" stroke="#7dbb5a" stroke-width="7" stroke-linejoin="round"/>';
+  s += '<path d="M277,79 L290,70 L304,81 L297,79 L290,85 L283,80 Z" fill="#fff"/>';
+  // 海
+  s += '<rect x="0" y="160" width="114" height="100" fill="#5dade2"/>';
+  s += '<path d="M0,166 q10,-5 20,0 t20,0 t20,0 t20,0 t20,0 t14,0" fill="none" stroke="#d6eaf8" stroke-width="2"/>';
+  s += '<text x="52" y="215" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">海</text>';
+  // 川
+  s += '<path d="M268,86 L237,107 L205,128 Q186,142 170,150 L112,160" fill="none" stroke="#3498db" stroke-width="4" stroke-linejoin="round"/>';
+  // 木
+  s += '<rect x="157" y="128" width="6" height="22" fill="#8d6e63"/><circle cx="160" cy="120" r="14" fill="#58b368"/>';
+  // わき水
+  s += '<circle cx="205" cy="128" r="6" fill="#3498db" stroke="#fff" stroke-width="2"/>';
+  // 雲（ふちどり → 中身）
+  const cOn = a === 'cond';
+  const ell = '<ellipse cx="190" cy="44" rx="26" ry="14"/><ellipse cx="214" cy="34" rx="24" ry="18"/><ellipse cx="238" cy="45" rx="22" ry="13"/>';
+  s += '<g fill="#fff" stroke="' + (cOn ? '#e67e22' : '#aab7b8') + '" stroke-width="' + (cOn ? 6 : 3) + '">' + ell + '</g>';
+  s += '<g fill="#fff">' + ell + '</g>';
+  if (cOn) [[196, 42], [210, 30], [222, 44], [236, 40], [204, 50], [228, 30]].forEach(([x, y]) => { s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#85c1e9"/>'; });
+  // 矢印
+  s += arr('evap', 'M40,156 C30,130 70,112 68,84');
+  s += arr('evap', 'M88,156 C78,130 116,112 118,80');
+  s += arr('transp', 'M160,104 C152,92 168,84 160,70');
+  s += arr('cond', 'M126,64 C142,52 154,46 164,44');
+  [[200, 62], [215, 62], [230, 60], [245, 60], [258, 58]].forEach(([x, y]) => {
+    s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x - 6) + '" y2="' + (y + 20) + '" stroke="' + C('prec') + '" stroke-width="' + (on('prec') ? 3 : 2) + '" stroke-linecap="round" opacity="' + (on('prec') ? 1 : 0.4) + '"/>';
+  });
+  s += arr('esc', 'M258,80 L205,118 Q186,132 168,140 L126,149');
+  s += arr('inf', 'M318,100 L318,198');
+  s += arr('inf', 'M342,116 L342,196');
+  s += arr('nas', 'M224,208 C224,180 214,160 208,142');
+  if (a !== 'all' && CY_LBL[a]) s += lab(...CY_LBL[a]);
+  document.getElementById('cy-svg').innerHTML = s;
+}
+makeToggle('cy-btns', CY, it => { cyDraw(it.k); document.getElementById('cy-label').textContent = it.t; });
+
+renderChoice('a-list', { id: 'cy_transp', text: '植物の 葉から、水が 水蒸気に なって 出て いく。これを 何と いう？',
+  options: ['ふっとう', '蒸散（transpiração）', '凝結（condensação）'], answer: 1,
+  ok: '根から すった 水が、葉の 小さな あなから 水蒸気に なって 出る。地面や 海からの 蒸発と 合わせて evapotranspiração と よぶ。',
+  hint: '植物の 葉から 空へ 上がる。図の「🌳 蒸散」を おして みよう。' });
+renderChoice('a-list', { id: 'cy_cond', text: '空の 高い ところで 水蒸気が 冷えて、小さな 水の つぶに なった。雲が できる。これは？',
+  options: ['凝結（condensação）', '蒸発（evaporação）', 'しみこむ（infiltração）'], answer: 0,
+  ok: '冷やされた 水蒸気が 水に もどる のが 凝結。冷たい コップの 外に 水てきが つく のも 同じ しくみ（りか2）。',
+  hint: '「空で 雲に なる」のは どれ？ 蒸発は 空へ 上がる ほう。' });
+renderChoice('a-list', { id: 'cy_esc', text: '大雨で、地面に しみこみきれない 水が 坂を 流れて 川へ 入った。これは？',
+  options: ['降水（precipitação）', 'しみこむ（infiltração）', '地表を 流れる（escorrência）'], answer: 2,
+  ok: '地面の「上」を 流れるのが escorrência。地面の「中」へ 入るのが infiltração。',
+  hint: '水は 地面の 上？ 中？ 図の「🏞️」と「⬇️」を くらべて。' });
+renderChoice('a-list', { id: 'cy_pt_prec', text: 'ポルトガル語の「precipitação」の 意味は？',
+  options: ['水が 地面に しみこむ こと', '雨・雪・ひょうが ふる こと', '水が こおる こと'], answer: 1,
+  ok: 'precipitação ＝ 降水。雲から 雨・雪・ひょう（granizo）が ふる こと。天気予報でも 使う ことば。',
+  hint: '雲の すぐ あとに 起きる こと。図の「🌧️」。' });
+renderChoice('a-list', { id: 'cy_pt_aqui', text: 'ポルトガル語の「aquífero」は どれ？',
+  options: ['地下水が たまって いる 地層', '山の 上の 氷', '海の 波'], answer: 0,
+  ok: 'aquífero は、雨が しみこんで（infiltração）できた 地下水が たまる 地層。aqui- は água（水）と 同じ なかまの ことば。そこから わき出る ところが nascente。',
+  hint: '図の 下の ほう、地面の 中の 青い 帯を 見て。' });
+col('a-list');
+
+/* ============ 2. おふろ 100L ============ */
+const W_LV = [
+  { label: '① ぜんぶ（100L）', lv: 0 },
+  { label: '② 淡水を ズーム', lv: 1 },
+  { label: '③ 川・湖を ズーム', lv: 2 },
+];
+function wDraw(lv) {
+  const cell = (i, fill, stroke, sw) => {
+    const c = i % 10, r = Math.floor(i / 10);
+    return '<rect x="' + (8 + c * 26) + '" y="' + (8 + r * 26) + '" width="22" height="22" rx="4" fill="' + fill + '" stroke="' + (stroke || '#d5dbe1') + '" stroke-width="' + (sw || 1) + '"/>';
+  };
+  let s = '', lg = '', lb = '';
+  const sw = (c, t) => '<span><span class="sw" style="background:' + c + '"></span>' + t + '</span>';
+  if (lv === 0) {
+    for (let i = 0; i < 100; i++) {
+      if (i < 97) s += cell(i, '#5dade2');
+      else s += cell(i, '#82e0aa', '#27ae60', 2);
+    }
+    s += '<rect x="191" y="243" width="10" height="20" fill="#5dade2"/>';   // 97マス目は 半分が 海
+    lg = sw('#5dade2', '海の 塩水 約97.5L') + sw('#82e0aa', '淡水 約2.5L');
+    lb = '1マス ＝ 1L。淡水は 2マス半（ペットボトル 大1本と 少し）だけ。';
+  } else if (lv === 1) {
+    for (let i = 0; i < 100; i++) {
+      if (i < 70) s += cell(i, '#ebf5fb', '#85c1e9');
+      else if (i < 99) s += cell(i, '#c9a26b', '#a67c52');
+      else s += cell(i, '#2e86c1', '#e67e22', 3);
+    }
+    lg = sw('#ebf5fb', '氷 70マス 約1.75L') + sw('#c9a26b', '地下水 29マス 約0.73L') + sw('#2e86c1', '川・湖など 1マス');
+    lb = '淡水 2.5L を 100マスに 分けた。1マス ＝ 25mL（2.5L の 1%）。';
+  } else {
+    s += '<rect x="14" y="62" width="92" height="92" rx="10" fill="#2e86c1" stroke="#e67e22" stroke-width="3"/>';
+    s += '<text x="60" y="114" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">25mL</text>';
+    s += '<text x="60" y="176" text-anchor="middle" font-size="12" font-weight="900" fill="#2c3e50">川・湖・空気中</text>';
+    s += '<text x="128" y="118" text-anchor="middle" font-size="26" font-weight="900" fill="#2c3e50">＝</text>';
+    // スプーン 2本
+    [[178, 1], [240, 0.67]].forEach(([x, f]) => {
+      s += '<rect x="' + (x - 4) + '" y="124" width="8" height="74" rx="4" fill="#bdc3c7"/>';
+      s += '<ellipse cx="' + x + '" cy="98" rx="22" ry="28" fill="#ecf0f1" stroke="#95a5a6" stroke-width="2"/>';
+      if (f >= 1) s += '<ellipse cx="' + x + '" cy="98" rx="18" ry="24" fill="#5dade2"/>';
+      else s += '<ellipse cx="' + x + '" cy="106" rx="15" ry="15" fill="#5dade2"/>';
+      s += '<text x="' + x + '" y="222" text-anchor="middle" font-size="14" font-weight="900" fill="#2c3e50">' + (f >= 1 ? '15mL' : '10mL') + '</text>';
+    });
+    s += '<text x="209" y="246" text-anchor="middle" font-size="13" font-weight="900" fill="#e67e22">大さじ 2はい 弱</text>';
+    lg = sw('#5dade2', '大さじ 1ぱい ＝ 15mL');
+    lb = '人が 使いやすい 川・湖の 水は、おふろ 100L の うち 約25mL ＝ 大さじ 2はい 弱。';
+  }
+  document.getElementById('w-svg').innerHTML = s;
+  document.getElementById('w-legend').innerHTML = lg;
+  document.getElementById('w-label').textContent = lb;
+}
+makeToggle('w-btns', W_LV, it => wDraw(it.lv));
+
+renderInput('b-list', { id: 'w_salt', text: 'おふろ 100L の うち、淡水は 2.5L。のこりの 塩水（海）は 何L？', answer: 97.5, unit: 'L',
+  ok: '100 − 2.5 ＝ 97.5L。地球の 水の 約97.5% は 海の 塩水。',
+  hint: '100 から 2.5 を ひこう。小数点の 位置に 気を つけて。',
+  traps: { '2.5': 'それは 淡水の 量。100 から ひいた のこりが 塩水。', '98': 'おしい。100 − 2 では なく 100 − 2.5。', '97': 'おしい。100 − 2.5 の .5 まで 計算しよう。', '102.5': 'たし算に なってる。100 から ひこう。' } });
+renderInput('b-list', { id: 'w_ice', text: '淡水 2.5L の うち 70% が 氷。氷は 何L？（10% から 考えよう）', answer: 1.75, unit: 'L',
+  ok: '10% は 2.5 ÷ 10 ＝ 0.25L。70% は その 7こ ぶんで 0.25 × 7 ＝ 1.75L。淡水の ほとんどは 氷。',
+  hint: 'まず 2.5L の 10% は？（÷10 → 0.25）それが 7こ ぶん。',
+  traps: { '0.25': 'それは 10%。70% は その 7こ ぶん。', '17.5': '小数点の 位置が ずれた。2.5 ÷ 10 ＝ 0.25 から。', '175': '小数点を わすれた。0.25 × 7 は？', '0.7': '70% は 0.7L では ない。2.5L の 70% を 出そう。', '1.4': '0.25 × 7 を もう1回 計算して みよう。' } });
+renderInput('b-list', { id: 'w_ground', text: '淡水 2.5L の うち、地下水は 約30%。30% と して 計算すると 何L？', answer: 0.75, alts: [0.725, 0.73], unit: 'L',
+  ok: '10% が 0.25L。30% は その 3こ ぶんで 0.25 × 3 ＝ 0.75L（本当は 29% くらい なので 約0.73L）。',
+  hint: '10% は 0.25L。30% は その 何こ ぶん？',
+  traps: { '0.25': 'それは 10%。30% は 3こ ぶん。', '7.5': '小数点の 位置。0.25 × 3 は？', '75': '小数点を わすれた。0.25 × 3 は？', '0.3': '30% は 0.3L では ない。2.5L の 30% を 出そう。' } });
+renderChoice('b-list', { id: 'w_spoon', text: '人が 使いやすい 川・湖の 水は、おふろ 100L で いうと どれくらい？',
+  options: ['バケツ 1ぱい（約10L）', 'ペットボトル 大1本（約2L）', '大さじ 2はい 弱（約25mL）'], answer: 2,
+  ok: '淡水 2.5L の 約1% ＝ 25mL。大さじ（15mL）2はいにも 足りない。だから 水を 大切に 使う。',
+  hint: '図の ③ を おして みよう。2.5L の 1% は？',
+  traps: { 1: 'それは 淡水 ぜんぶ（2.5L）くらい。淡水の ほとんどは 氷と 地下水。' } });
+col('b-list');
+
+/* ============ 3. 温度計と 場所 ============ */
+const thT = document.getElementById('th-t');
+let thBp = 100, thPlace = '';
+function thDraw() {
+  const t = +thT.value, bp = thBp;
+  document.getElementById('th-v').textContent = t + '℃';
+  const Y = v => 180 - (v + 20) / 140 * 150;
+  let s = '';
+  // 温度計
+  s += '<rect x="30" y="20" width="20" height="172" rx="10" fill="#fff" stroke="#7f8c8d" stroke-width="2"/>';
+  s += '<rect x="35" y="' + Y(t).toFixed(1) + '" width="10" height="' + (192 - Y(t)).toFixed(1) + '" fill="#e74c3c"/>';
+  s += '<circle cx="40" cy="198" r="13" fill="#e74c3c" stroke="#7f8c8d" stroke-width="2"/>';
+  [[0, '0℃ とける・こおる', '#2471a3'], [bp, bp + '℃ ふっとう', '#d35400']].forEach(([v, l, c]) => {
+    s += '<line x1="50" y1="' + Y(v).toFixed(1) + '" x2="62" y2="' + Y(v).toFixed(1) + '" stroke="' + c + '" stroke-width="3"/>';
+    s += '<text x="64" y="' + (Y(v) + 4).toFixed(1) + '" font-size="11" font-weight="900" fill="' + c + '">' + l + '</text>';
+  });
+  // ビーカー
+  s += '<path d="M170,64 L170,196 Q170,204 178,204 L292,204 Q300,204 300,196 L300,64" fill="none" stroke="#7f8c8d" stroke-width="3"/>';
+  const top = 118;
+  if (t < 0) {
+    s += '<rect x="172" y="' + (top - 6) + '" width="126" height="' + (204 - top + 4) + '" rx="4" fill="#d6eaf8" stroke="#85c1e9" stroke-width="2"/>';
+    [[186, 140, 210, 150], [230, 128, 250, 170], [262, 150, 286, 140], [200, 180, 230, 188]].forEach(([a, b, c, d]) => {
+      s += '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + d + '" stroke="#fff" stroke-width="3"/>';
+    });
+    s += '<text x="235" y="176" text-anchor="middle" font-size="18" font-weight="900" fill="#2471a3">氷</text>';
+  } else if (t < bp) {
+    s += '<rect x="172" y="' + top + '" width="126" height="' + (204 - top) + '" fill="#5dade2" opacity="0.85"/>';
+    if (t === 0) {
+      [[182, 106, 34], [226, 110, 28], [262, 104, 30]].forEach(([x, y, w]) => {
+        s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (w - 6) + '" rx="4" fill="#d6eaf8" stroke="#85c1e9" stroke-width="2"/>';
+      });
+    } else {
+      const n = Math.max(0, Math.floor((t - 30) / 12));
+      for (let i = 0; i < n; i++) {
+        const x = 182 + ((i * 37) % 100), y = 100 - ((i * 23) % 40);
+        s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="none" stroke="#aab7b8" stroke-dasharray="2 2"/>';
+      }
+      s += '<text x="235" y="170" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">水</text>';
+    }
+  } else if (t === bp) {
+    s += '<rect x="172" y="' + top + '" width="126" height="' + (204 - top) + '" fill="#5dade2" opacity="0.85"/>';
+    [[186, 190, 5], [204, 168, 7], [222, 186, 4], [240, 150, 6], [258, 176, 8], [276, 140, 5], [196, 138, 4], [266, 196, 4], [232, 128, 5]].forEach(([x, y, r]) => {
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" fill-opacity="0.35" stroke="#fff" stroke-width="2"/>';
+    });
+    for (let i = 0; i < 12; i++) {
+      const x = 180 + ((i * 41) % 110), y = 104 - ((i * 29) % 80);
+      s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="none" stroke="#aab7b8" stroke-dasharray="2 2"/>';
+    }
+  } else {
+    for (let i = 0; i < 26; i++) {
+      const x = 176 + ((i * 41) % 120), y = 20 + ((i * 53) % 180);
+      s += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="none" stroke="#aab7b8" stroke-dasharray="2 2"/>';
+    }
+    s += '<text x="235" y="160" text-anchor="middle" font-size="12" font-weight="900" fill="#7f8c8d">（からっぽに 見える）</text>';
+  }
+  document.getElementById('th-svg').innerHTML = s;
+  let st;
+  if (t < 0) st = '氷（固体・sólido）';
+  else if (t === 0) st = '0℃：氷が とける・水が こおる さかいめ（ponto de fusão）';
+  else if (t < bp) st = '水（液体・líquido）' + (t >= 40 ? '— 表面から 少しずつ 蒸発して いる' : '');
+  else if (t === bp) st = bp + '℃：ふっとう（ponto de ebulição）— 中から あわ（水蒸気）が 出る';
+  else st = '水蒸気（気体・gasoso）— 目に 見えない（点は 想像）';
+  document.getElementById('th-label').textContent = thPlace + st;
+}
+thT.addEventListener('input', thDraw);
+makeToggle('th-btns', [
+  { label: '🏖️ 海の 高さ', bp: 100, p: '' },
+  { label: '⛰️ エストレーラ山（約2000m）', bp: 93, p: '【エストレーラ山】' },
+  { label: '🗻 富士山の 頂上', bp: 87, p: '【富士山の 頂上】' },
+], it => { thBp = it.bp; thPlace = it.p; thDraw(); });
+
+renderChoice('c-list', { id: 'p_incolor', text: '「incolor」は 純粋な 水の どんな 性質？',
+  options: ['においが ない', '色が ない', '味が ない'], answer: 1,
+  ok: 'in（〜が ない）＋ cor（色）＝ 色が ない。においが ない は inodora、味が ない は insípida。',
+  hint: 'cor は「色」。in- は「〜が ない」。' });
+renderInput('c-list', { id: 'p_boil', text: '海と 同じ 高さで、純粋な 水が ふっとう する 温度は 何℃？', answer: 100, unit: '℃',
+  ok: '100℃。これが 水の ponto de ebulição。0℃ が ponto de fusão。',
+  hint: '図の 場所を「海の 高さ」に して、スライダーを 動かして みよう。',
+  traps: { '0': '0℃ は とける・こおる 温度。ふっとう は もっと 高い。', '87': 'それは 富士山の 頂上の 話。海の 高さでは？' } });
+renderChoice('c-list', { id: 'p_fuji', text: '富士山の 頂上で お湯を わかすと、どう なる？',
+  options: ['100℃より 低い 温度で ふっとう する', '100℃より 高く ならないと ふっとう しない', 'ふっとう しない'], answer: 0,
+  ok: '空気が うすく、水の 表面を おす 力（気圧）が 弱いので、約87℃で ふっとう する。だから ごはんが うまく たけない ことが ある。',
+  hint: '図の「🗻 富士山の 頂上」を おして、ふっとう の 線を 見て。' });
+renderChoice('c-list', { id: 'p_fusao', text: '0℃ は、氷が とけて 水に なる 温度。ポルトガル語で 何と いう？',
+  options: ['ponto de ebulição', 'ponto de fusão'], answer: 1,
+  ok: 'fusão ＝ とける こと（りか2の ことば）。ponto de fusão ＝ とける 温度。水が こおる 温度も 同じ 0℃。',
+  hint: 'ebulição は「ふっとう」。とけるのは？' });
+col('c-list');
+
+/* ============ 4. こおると ふくらむ ============ */
+let iceF = 0, iceGoal = 0, iceRaf = null;
+function mix(a, b, f) { return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',') + ')'; }
+function iceDraw() {
+  const f = iceF, lv = 1 + 0.1 * f;
+  const Y = v => 185 - v * 120;
+  let s = '';
+  s += '<rect x="112" y="' + Y(lv).toFixed(1) + '" width="116" height="' + (190 - Y(lv)).toFixed(1) + '" fill="' + mix([93, 173, 226], [214, 234, 248], f) + '"/>';
+  if (f > 0.5) [[124, 150, 160, 160], [170, 120, 200, 170], [190, 90, 220, 100], [130, 80, 150, 110]].forEach(([a, b, c, d]) => {
+    s += '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + d + '" stroke="#fff" stroke-width="3" opacity="' + ((f - 0.5) * 2).toFixed(2) + '"/>';
+  });
+  s += '<line x1="112" y1="' + Y(1) + '" x2="228" y2="' + Y(1) + '" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s += '<path d="M110,30 L110,185 Q110,192 117,192 L223,192 Q230,192 230,185 L230,30" fill="none" stroke="#7f8c8d" stroke-width="3"/>';
+  [[0.5, '0.5L'], [1.0, '1L'], [1.1, '1.1L']].forEach(([v, l]) => {
+    s += '<line x1="230" y1="' + Y(v) + '" x2="242" y2="' + Y(v) + '" stroke="#2c3e50" stroke-width="2"/>';
+    s += '<text x="246" y="' + (Y(v) + 5) + '" font-size="13" font-weight="900" fill="' + (v === 1.1 ? '#e67e22' : '#2c3e50') + '">' + l + '</text>';
+  });
+  s += '<text x="170" y="160" text-anchor="middle" font-size="20" font-weight="900" fill="' + (f < 0.5 ? '#fff' : '#2471a3') + '">' + (f < 0.5 ? '水' : '氷') + '</text>';
+  s += '<text x="60" y="110" text-anchor="middle" font-size="13" font-weight="900" fill="#7f8c8d">重さは</text>';
+  s += '<text x="60" y="128" text-anchor="middle" font-size="13" font-weight="900" fill="#7f8c8d">かわらない</text>';
+  document.getElementById('ice-svg').innerHTML = s;
+  document.getElementById('ice-label').textContent =
+    f === 0 ? '水：1L（点線が 1L の 線）' : f === 1 ? '氷：約1.1L — 点線より 上まで ふくらんだ（約1わり ふえた）' : (iceGoal ? 'こおって いく…' : 'とけて いく…');
+}
+function iceGo(g) {
+  iceGoal = g; if (iceRaf) cancelAnimationFrame(iceRaf);
+  const step = () => {
+    iceF = g ? Math.min(1, iceF + 0.025) : Math.max(0, iceF - 0.025);
+    iceDraw();
+    if (iceF !== g) iceRaf = requestAnimationFrame(step); else iceRaf = null;
+  };
+  step();
+}
+makeActs('ice-btns', [{ label: '❄️ こおらせる', fn: () => iceGo(1) }, { label: '🔥 とかす', cls: 'warm', fn: () => iceGo(0) }]);
+iceDraw();
+
+(function bergDraw() {
+  let s = '<rect x="0" y="0" width="300" height="50" fill="#eaf6ff"/><rect x="0" y="50" width="300" height="140" fill="#5dade2" opacity="0.85"/>';
+  s += '<path d="M105,50 L195,50 L222,92 L205,145 L155,172 L100,148 L82,95 Z" fill="#d6eaf8" fill-opacity="0.9" stroke="#85c1e9" stroke-width="2"/>';
+  s += '<path d="M115,50 L140,14 L160,26 L185,50 Z" fill="#fdfefe" stroke="#85c1e9" stroke-width="2"/>';
+  s += '<line x1="0" y1="50" x2="300" y2="50" stroke="#2471a3" stroke-width="2"/>';
+  s += '<text x="246" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#2c3e50">見えて いる</text>';
+  s += '<text x="246" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#e67e22">約1わり</text>';
+  s += '<text x="262" y="110" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">水の 下</text>';
+  s += '<text x="262" y="128" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">約9わり</text>';
+  document.getElementById('berg-svg').innerHTML = s;
+})();
+
+renderChoice('d-list', { id: 'i_float', text: '氷が 水に うくのは なぜ？',
+  options: ['同じ 体積なら、氷の ほうが 水より 軽いから', '氷の ほうが 水より 重いから', '氷は 冷たいから'], answer: 0,
+  ok: '水は こおると ふくらむ。同じ 1L で くらべると 水 約1000g、氷 約920g。軽い ほうが うく。',
+  hint: '同じ 1L で くらべた 重さを 思い出そう。',
+  traps: { 1: '重い ものは しずむ。氷は ういて いるよね。', 2: '冷たさでは きまらない。「同じ 体積の 重さ」で きまる。' } });
+renderInput('d-list', { id: 'i_vol', text: '水 10L を こおらせると、氷は 約 何L に なる？（水は こおると 約1.1倍）', answer: 11, unit: 'L',
+  ok: '約1わり（10%）ふえる。10L の 10% は 1L だから、10 ＋ 1 ＝ 約11L。',
+  hint: '10L の 10% は？ それが ふえる ぶん。',
+  traps: { '10': 'こおると 体積は ふえる。', '9': 'へるのでは なく、ふえる。', '20': '1.1倍 は 2倍では ない。10L の 10%（1L）が ふえる。', '1.1': 'それは 1L の とき。10L なら？', '11.1': '10 × 1.1 を もう1回。10% は 1L。' } });
+renderChoice('d-list', { id: 'i_berg', text: '海に うく 氷山。水の 上に 見えて いる 部分は、ぜんたいの 約 どれくらい？',
+  options: ['約1わり（10%）', '約半分（50%）', '約9わり（90%）'], answer: 0,
+  ok: '見えて いるのは 約1わり だけ。約9わりが 水の 下に かくれて いる。だから 船に とって あぶない。',
+  hint: '上の 氷山の 図を 見て。',
+  traps: { 2: 'それは 水の 下の 部分。見えて いるのは？' } });
+renderChoice('d-list', { id: 'i_pipe', text: '冬の 寒い 夜、外の 水道管が われる ことが ある。なぜ？',
+  options: ['管の 中の 水が こおって ふくらみ、内がわから おすから', '寒いと 管が ちぢんで われるから', '氷が 重く なるから'], answer: 0,
+  ok: '水は こおると 約1わり ふくらむ。にげ場の ない 管の 中で ふくらむと、すごい 力で 管を おして わって しまう。',
+  hint: '水が こおると、体積は どう なる？',
+  traps: { 2: '重さは かわらない。かわるのは 体積（かさ）。' } });
+col('d-list');
+
+/* ============ 5. とかす（スプーン実験） ============ */
+const SOL = {
+  salt: { name: '食塩', lim: { 20: 36, 60: 37 }, k: 1.6, dot: '#7f8c8d', pile: 1.4 },
+  sugar: { name: 'さとう', lim: { 20: 200, 60: 290 }, k: 0.3, dot: '#b9770e', pile: 0.3 },
+};
+let dsSub = 'salt', dsTemp = 20, dsAdded = 0;
+const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const DS_SEED = Array.from({ length: 100 }, (_, i) => [rnd(i + 1), rnd(i + 101)]);
+function dsDraw() {
+  const S = SOL[dsSub], lim = S.lim[dsTemp];
+  const dis = Math.min(dsAdded, lim), left = dsAdded - dis;
+  let s = '';
+  s += '<rect x="92" y="78" width="136" height="120" fill="#d6eaf8"/>';
+  const n = Math.min(100, Math.round(dis * S.k));
+  for (let i = 0; i < n; i++) {
+    const [a, b] = DS_SEED[i];
+    s += '<circle cx="' + (98 + a * 124).toFixed(1) + '" cy="' + (86 + b * 100).toFixed(1) + '" r="1.8" fill="' + S.dot + '"/>';
+  }
+  if (left > 0) {
+    const h = Math.min(60, 5 + left * S.pile);
+    s += '<path d="M96,197 Q160,' + (197 - 2 * h).toFixed(1) + ' 224,197 Z" fill="#fdfefe" stroke="#bdc3c7" stroke-width="2"/>';
+    for (let i = 0; i < 6; i++) s += '<rect x="' + (128 + i * 11) + '" y="' + (197 - h * 0.5 + (i % 2) * 4).toFixed(1) + '" width="5" height="5" fill="#d5dbdb" transform="rotate(20 ' + (130 + i * 11) + ' ' + (197 - h * 0.5).toFixed(1) + ')"/>';
+  }
+  s += '<path d="M90,40 L90,192 Q90,200 98,200 L222,200 Q230,200 230,192 L230,40" fill="none" stroke="#7f8c8d" stroke-width="3"/>';
+  s += '<text x="160" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#2471a3">水 100g・' + dsTemp + '℃</text>';
+  if (dsTemp === 60) [[110, 30], [150, 22], [190, 30]].forEach(([x, y]) => {
+    s += '<path d="M' + x + ',' + (y + 14) + ' q6,-7 0,-14 q-6,-7 0,-14" fill="none" stroke="#e59866" stroke-width="2.5" stroke-linecap="round"/>';
+  });
+  s += '<text x="40" y="120" text-anchor="middle" font-size="13" font-weight="900" fill="#2c3e50">' + S.name + '</text>';
+  s += '<text x="40" y="140" text-anchor="middle" font-size="13" font-weight="900" fill="#e67e22">' + dsAdded + 'g</text>';
+  [['とけた つぶは', 112], ['本当は', 128], ['見えない', 144]].forEach(([t, y]) => {
+    s += '<text x="276" y="' + y + '" text-anchor="middle" font-size="11" font-weight="900" fill="#7f8c8d">' + t + '</text>';
+  });
+  document.getElementById('ds-svg').innerHTML = s;
+  document.getElementById('ds-label').innerHTML =
+    '入れた ' + dsAdded + 'g ／ とけた ' + dis + 'g ／ とけのこり ' + left + 'g<br>' +
+    'ビーカーの 中身 ＝ 水 100g ＋ ' + dsAdded + 'g ＝ <b>' + (100 + dsAdded) + 'g</b>' +
+    (left > 0 ? '<br><span style="color:#e67e22">もう とけない！（ほう和 — solução saturada）</span>' : '');
+}
+makeToggle('ds-sub', [{ label: '🧂 食塩', v: 'salt' }, { label: '🍬 さとう', v: 'sugar' }], it => { dsSub = it.v; dsAdded = 0; dsDraw(); });
+makeToggle('ds-temp', [{ label: '🌡️ 20℃の 水', v: 20 }, { label: '♨️ 60℃の お湯', v: 60 }], it => { dsTemp = it.v; dsDraw(); }, 'warm');
+makeActs('ds-add', [
+  { label: '🥄 ＋10g', fn: () => { dsAdded = Math.min(400, dsAdded + 10); dsDraw(); } },
+  { label: '🥄🥄 ＋50g', fn: () => { dsAdded = Math.min(400, dsAdded + 50); dsDraw(); } },
+  { label: '🔄 やりなおし', cls: 'warm', fn: () => { dsAdded = 0; dsDraw(); } },
+]);
+
+renderInput('e-list', { id: 's_weight', text: '水 100g に さとう 20g を 入れて まぜたら、ぜんぶ とけて 見えなく なった。さとう水の 重さは 何g？', answer: 120, unit: 'g',
+  ok: '100 ＋ 20 ＝ 120g。とけて 見えなく なっても、さとうは 水の 中に ある。重さは なくならない。',
+  hint: 'とけた さとうは、なくなった？ 水の 中に ある？',
+  traps: { '100': 'とけて 見えなく なっても、さとうは なくならない。重さも のこる。', '20': 'それは さとう だけ。水の 重さも 入れよう。', '80': 'へらない。たし算だよ。' } });
+renderChoice('e-list', { id: 's_clear', text: '水溶液（solução）は どれ？',
+  options: ['すなを まぜた 水（しばらく おくと すなが 底に しずむ）', '食紅を とかした 赤い 色水（すきとおって いる）', '油を まぜた 水（上に 油が うく）'], answer: 1,
+  ok: '水溶液は すきとおって いる。色が ついて いても、向こうが 見えれば いい。すな・油は とけて いない。',
+  hint: '見分け方は「すきとおって いるか」。色は 関係 ない。',
+  traps: { 0: 'しずむのは とけて いない しょうこ。', 2: '2つに 分かれるのは とけて いない しょうこ。' } });
+renderChoice('e-list', { id: 's_soluto', text: '食塩水で、「soluto（とける もの）」は どれ？',
+  options: ['水', '食塩', '食塩水'], answer: 1,
+  ok: 'とける もの（soluto）＝ 食塩。とかす 方（solvente）＝ 水。できた 液（solução）＝ 食塩水。',
+  hint: 'soluto は「とける もの」。水の 中に 入れて、とけるのは？',
+  traps: { 0: '水は とかす 方 ＝ solvente。', 2: '食塩水は できた 液 ＝ solução。' } });
+renderInput('e-list', { id: 's_left', text: '20℃の 水 100g に 食塩を 50g 入れて よく まぜた。とけのこりは 約 何g？（20℃の 水 100g に、食塩は 約36g まで とける）', answer: 14, unit: 'g',
+  ok: '36g まで とけて、50 − 36 ＝ 14g が 底に のこる。上の 図で「食塩・20℃」で ＋50g して たしかめて みよう。',
+  hint: '入れた 50g の うち、とけるのは 36g。のこりは？',
+  traps: { '36': 'それは とけた 量。とけのこりは？', '50': 'ぜんぶ のこる わけでは ない。36g は とける。', '86': 'たし算では なく ひき算。50 − 36。', '0': 'ぜんぶは とけない。とける 量には 限りが ある。' } });
+renderChoice('e-list', { id: 's_take', text: '海水から 塩を 取り出すには？',
+  options: ['水を 蒸発させる', 'ろ紙で こす', 'よく まぜる'], answer: 0,
+  ok: 'とけた 塩は つぶが 小さく、ろ紙を 通りぬける。水だけを 蒸発させると 塩が のこる。アヴェイロの 塩田（salinas）も この 方法。',
+  hint: 'とけた つぶは、ろ紙の あなより ずっと 小さい。',
+  traps: { 1: 'とけた 塩は ろ紙を 通りぬけて しまう。こして 取れるのは、すな のような とけて いない もの。' } });
+col('e-list');
+
+/* ============ 6. 蒸発させて くらべる ============ */
+function evDraw(done) {
+  const W = [['蒸留水', 'água destilada', 'のこりなし'], ['ミネラル', 'água mineral', 'うすく 白い あと'], ['海水', 'água salgada', '白い 塩が たくさん']];
+  let s = '';
+  W.forEach(([n, pt, r], i) => {
+    const x0 = 15 + i * 105, cx = x0 + 45;
+    s += '<rect x="' + x0 + '" y="70" width="90" height="10" rx="3" fill="#ecf0f1" stroke="#bdc3c7"/>';
+    if (!done) s += '<ellipse cx="' + cx + '" cy="66" rx="28" ry="7" fill="#aed6f1"/>';
+    else {
+      if (i === 1) {
+        s += '<ellipse cx="' + cx + '" cy="67" rx="26" ry="5" fill="none" stroke="#d5d8dc" stroke-width="2.5"/>';
+      }
+      if (i === 2) {
+        s += '<ellipse cx="' + cx + '" cy="67" rx="27" ry="6" fill="#fdfefe" stroke="#bdc3c7"/>';
+        for (let k = 0; k < 7; k++) s += '<rect x="' + (cx - 21 + k * 6) + '" y="' + (60 + (k % 2) * 3) + '" width="5" height="5" fill="#fff" stroke="#bdc3c7" stroke-width="0.8"/>';
+      }
+      s += '<text x="' + cx + '" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#e67e22">' + r + '</text>';
+    }
+    s += '<text x="' + cx + '" y="104" text-anchor="middle" font-size="13" font-weight="900" fill="#2c3e50">' + n + '</text>';
+    s += '<text x="' + cx + '" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#2980b9">' + pt + '</text>';
+  });
+  document.getElementById('ev-svg').innerHTML = s;
+  document.getElementById('ev-label').textContent = done
+    ? 'とけて いた ものが のこった。何も のこらないのは 純粋な 水だけ。'
+    : '3つとも すきとおって いて、見た目では 区別が つかない。';
+}
+makeToggle('ev-btns', [{ label: '💧 1てきずつ おく', d: false }, { label: '🔥 蒸発させる', d: true }], it => evDraw(it.d));
+
+renderChoice('f-list', { id: 'd_pure', text: '純粋な 水（água pura）は どれ？',
+  options: ['海水', 'ミネラルウォーター', '蒸留水（água destilada）'], answer: 2,
+  ok: '蒸留水は、水蒸気だけを 集めて 冷やした 水。何も とけて いない。海水には 塩、ミネラルウォーターには ミネラルが とけて いる。',
+  hint: '蒸発させて「何も のこらない」のは どれ？ 上の 図で ためそう。',
+  traps: { 1: 'ミネラルウォーターには カルシウム などが とけて いる。蒸発させると 白い あとが のこる。' } });
+renderChoice('f-list', { id: 'd_potavel', text: '「água potável」の 意味は？',
+  options: ['飲んでも 安全な 水', '純粋な 水', '塩水'], answer: 0,
+  ok: 'potável ＝ 飲める。ばいきんや 体に わるい ものが ない 水。純粋で なくても いい（水道水も água potável）。',
+  hint: '純粋な 水は água pura。potável は べつの 意味。',
+  traps: { 1: '純粋な 水は água pura。「飲める」と「純粋」は べつ。水道水は 純粋では ないけど 飲める。' } });
+renderInput('f-list', { id: 'd_sea', text: '海水 1L には、塩が 約35g とけて いる。海水 2L を ぜんぶ 蒸発させると、塩は 約 何g とれる？', answer: 70, unit: 'g',
+  ok: '35 × 2 ＝ 70g。水だけが 蒸発して、とけて いた 塩は のこる。',
+  hint: '1L で 35g。2L なら？',
+  traps: { '35': 'それは 1L の とき。2L なら 2ばい。', '0': '塩は 蒸発しない。のこるよ。', '17.5': 'わり算では なく かけ算。2L は 1L の 2ばい。' } });
+renderChoice('f-list', { id: 'd_save', text: '水を むだに しない くふうは どれ？',
+  options: ['お皿を 1まいずつ、水を 出しっぱなしで あらう', '歯みがきの 間は 水を 止める', 'シャワーを 長く あびる'], answer: 1,
+  ok: '使いやすい 淡水は ほんの 少し（おふろ 100L で 大さじ 2はい 弱）。止められる ときは 止める。',
+  hint: '水を「出しっぱなし」に しないのは どれ？' });
+col('f-list');
+
+/* ---- 結果 ---- */
+function showResult() {
+  const box = document.getElementById('result-box');
+  box.style.display = 'block';
+  const firstCount = Object.values(tracking).filter(t => t.result === 'first').length;
+  document.getElementById('result-score').textContent = firstCount + ' / ' + TOTAL_Q + ' 一発クリア';
+  const msg = document.getElementById('result-msg');
+  if (firstCount === TOTAL_Q) msg.textContent = 'Perfeito! 💯 水の ひみつ、ぜんぶ 見ぬいた！';
+  else if (firstCount >= TOTAL_Q - 4) msg.textContent = 'Muito bom! 学校の ことばも ばっちり。';
+  else msg.textContent = '図を もう1回 動かして、せつめいの 箱を 読みなおそう。';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+<script src="game.js"></script>
+</body>
+</html>
